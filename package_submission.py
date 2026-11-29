@@ -59,7 +59,11 @@ FORBIDDEN_PATTERNS = (
 
 def is_excluded(rel_posix: str) -> bool:
     parts = rel_posix.split("/")
-    if rel_posix.startswith("supabase/") and not rel_posix.startswith("supabase/migrations/"):
+    if (
+        rel_posix.startswith("supabase/")
+        and not rel_posix.startswith("supabase/migrations/")
+        and rel_posix != "supabase/config.jsonc"
+    ):
         return True
     if rel_posix.startswith("supabase_bundle/data/") or rel_posix == "supabase_bundle/manifest.json":
         return True
@@ -95,7 +99,7 @@ def collect_files() -> list[Path]:
 def scan_for_secrets(files: list[Path]) -> list[str]:
     findings = []
     for path in files:
-        if path.suffix.lower() not in {".py", ".js", ".mjs", ".cjs", ".ps1", ".cmd", ".json", ".md", ".html", ".css", ".txt", ".example", ".csv", ".yaml", ".yml", ".toml"}:
+        if path.suffix.lower() not in {".py", ".js", ".mjs", ".cjs", ".ps1", ".cmd", ".json", ".jsonc", ".md", ".html", ".css", ".txt", ".example", ".csv", ".yaml", ".yml", ".toml"}:
             continue
         text = path.read_text(encoding="utf-8", errors="ignore")
         for pat in FORBIDDEN_PATTERNS:
