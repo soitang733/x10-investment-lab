@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -44,6 +45,8 @@ class MaintenanceTests(unittest.TestCase):
             (active/'generation.txt').write_text('old')
             script=(ROOT/'run-ssi-pipeline.ps1').read_text(encoding='utf-8')
             script=script.replace('-m x10web.ssi_pipeline','fixture_pipeline.py')
+            python_exe=str(Path(sys.executable)).replace("'", "''")
+            script=script.replace("$pythonExe = Join-Path $HOME '.venv/Scripts/python.exe'",f"$pythonExe = '{python_exe}'")
             (root/'run-ssi-pipeline.ps1').write_text(script,encoding='utf-8-sig')
             (root/'fixture_pipeline.py').write_text("import sys,pathlib\np=pathlib.Path(sys.argv[sys.argv.index('--analysis-dir')+1]);(p/'generation.txt').write_text('new')\n")
             (root/'validate_analysis_data.py').write_text('import sys\nsys.exit('+('0' if valid else '7')+')\n')
