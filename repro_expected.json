@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "sha256": "1198cdc4f9971e4a3c27b4f422d7087ff6211f9e1629dd339058dfe5f7262cbb",
+  "sha256": "4f616a983dca006f5cf19e5c460f9a9757a1a3600c489de978eaf6641e095738",
   "summary": {
     "fixture": {
       "as_of": "2026-11-27",
@@ -22,9 +22,9 @@
       "source": "DEMO",
       "synthetic": true,
       "performance_claim": "NONE",
-      "cagr": 0.0016332202400595186,
-      "sharpe": 0.4372850963168096,
-      "maximum_drawdown": -0.004559188711137363,
+      "cagr": 0.00163322,
+      "sharpe": 0.4372851,
+      "maximum_drawdown": -0.00455919,
       "trade_count": 5,
       "open_trade_count": 1,
       "execution_assumptions": {

@@ -28,6 +28,17 @@ def canonical_bytes(value: object) -> bytes:
     return (json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
 
 
+def normalize(value: object) -> object:
+    """Loại sai khác dấu phẩy động không có ý nghĩa giữa CPU/BLAS."""
+    if isinstance(value, float):
+        return round(value, 8)
+    if isinstance(value, dict):
+        return {key: normalize(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [normalize(item) for item in value]
+    return value
+
+
 def build_summary() -> dict:
     with tempfile.TemporaryDirectory(prefix=".repro-", dir=ROOT) as directory:
         data = Path(directory)
@@ -78,7 +89,7 @@ def build_summary() -> dict:
                 },
             },
         }
-        return summary
+        return normalize(summary)
 
 
 def main() -> int:
