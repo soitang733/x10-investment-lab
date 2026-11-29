@@ -12,14 +12,14 @@ ROOT = Path(__file__).resolve().parent
 DEFAULT_OUT = ROOT / "submission_dist" / "X10_FinTech_Submission.zip"
 ALLOWED_DIRS = {
     'web', 'x10web', 'docs', 'data_sample', 'report', 'deploy', 'api',
-    'supabase', 'supabase_bundle', 'tests',
+    'supabase', 'supabase_bundle', 'tests', '.github',
 }
 ALLOWED_ROOT_FILES = set('''
 .env.example .gitignore .vercelignore vercel.json README.md README_LOCAL.md RUN_X10_LOCAL.md BAN-GIAO-WEB.md DEPLOY_AZURE_VERCEL.md
 package.json dashboard.html webapp.html WEBAPP_LOCAL.md
 BOT_DATA_OPERATIONS.md BOT_GEMINI_FLOW.md CLOUD_DEPLOYMENT.md DATA_SYNC_POLICY.md
 OPTIMIZATION_RESEARCH.md REFERENCE_REVIEW.md
-requirements.txt requirements-web.txt requirements-ssi.txt strategy_config.json
+requirements.txt requirements-web.txt requirements-ssi.txt requirements-test.txt strategy_config.json
 app_security.py backtest_engine.py daily_data_pipeline.py dnse_financial_snapshot.py
 dnse_session_candle.py market_quotes.py model_portfolio.py paper_trading.py
 prepare_analysis_data.py stock_ai_reply.py stock_data_api.py stock_local_store.py
@@ -29,7 +29,7 @@ bootstrap_remaining.py build_supabase_bundle.py materialize_raw_baseline.py
 migrate_data_lineage.py optimize_unified_strategy.py portfolio_experiments.py
 recover_pipeline_state.py robust_optimizer.py strategy_ablation.py telegram_bot.py
 validate_news_ai.py
-package_submission.py chart_tools.js configure-ai.ps1 configure-ssi.ps1
+package_submission.py reproduce.py reproduce.ps1 repro_expected.json chart_tools.js configure-ai.ps1 configure-ssi.ps1
 start-x10.ps1 stop-x10.ps1 run-ssi-pipeline.ps1 install_ssi_daily_task.ps1
 deploy_check.ps1 install_api_task.ps1 install_bootstrap_task.ps1
 install_daily_task.ps1 install_telegram_task.ps1 prepare_cloud_deploy.ps1

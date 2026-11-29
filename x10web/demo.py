@@ -12,7 +12,7 @@ import sqlite3
 from .store import timestamp, VN
 
 
-def seed_demo(data: Path, store):
+def seed_demo(data: Path, store, as_of=None):
     if store.source != "DEMO":
         raise ValueError("Demo requires a DEMO store")
     import numpy as np
@@ -26,7 +26,8 @@ def seed_demo(data: Path, store):
         raise ValueError("Refusing to seed an unmarked existing EOD database")
     if not marker.exists():
         marker.write_text(json.dumps({"source": "DEMO", "synthetic": True, "version": 1}), encoding="utf-8")
-        days = pd.bdate_range(end=datetime.now(VN).date()-timedelta(days=1), periods=360)
+        end_date = as_of or (datetime.now(VN).date() - timedelta(days=1))
+        days = pd.bdate_range(end=end_date, periods=360)
         rng = np.random.default_rng(10)
         companies, prices, financials, annual_long = [], [], [], []
         for i, ticker in enumerate(("FPT", "SSI", "VCB")):

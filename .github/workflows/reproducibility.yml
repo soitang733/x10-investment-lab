@@ -1,0 +1,27 @@
+name: Reproducibility
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  reproduce:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install deterministic test dependencies
+        run: python -m pip install -r requirements-test.txt
+      - name: Rebuild fixture and verify expected digest
+        run: python reproduce.py
+      - name: Run Python release tests
+        shell: pwsh
+        run: ./reproduce.ps1 -SkipInstall

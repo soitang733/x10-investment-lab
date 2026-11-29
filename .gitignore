@@ -10,6 +10,7 @@ analysis_data/data_update.lock
 analysis_data/telegram_bot.lock
 __pycache__/
 .venv/
+.venv-repro/
 .pytest_cache/
 .mypy_cache/
 .vercel/
@@ -17,6 +18,7 @@ __pycache__/
 supabase/.temp/
 .local-run/
 .runtime/
+.repro-*/
 node_modules/
 analysis_data/
 demo_data/

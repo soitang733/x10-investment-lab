@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "sha256": "1198cdc4f9971e4a3c27b4f422d7087ff6211f9e1629dd339058dfe5f7262cbb",
+  "summary": {
+    "fixture": {
+      "as_of": "2026-11-27",
+      "source": "DEMO",
+      "synthetic": true,
+      "companies": 3,
+      "price_rows": 1080,
+      "first_date": "2025-07-14",
+      "last_date": "2026-11-27"
+    },
+    "signals": {
+      "rows": 3,
+      "counts": {
+        "WATCH": 3
+      }
+    },
+    "backtest": {
+      "simulation_version": "next-close-realistic-v3",
+      "source": "DEMO",
+      "synthetic": true,
+      "performance_claim": "NONE",
+      "cagr": 0.0016332202400595186,
+      "sharpe": 0.4372850963168096,
+      "maximum_drawdown": -0.004559188711137363,
+      "trade_count": 5,
+      "open_trade_count": 1,
+      "execution_assumptions": {
+        "board_lot": 100,
+        "max_adv_participation": 0.05,
+        "cash_settlement_delay_sessions": 2
+      }
+    }
+  }
+}

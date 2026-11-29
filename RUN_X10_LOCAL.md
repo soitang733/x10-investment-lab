@@ -1,5 +1,7 @@
 # X10 Web Platform — local handoff
 
+> **Phạm vi công khai:** Quy trình tái lập chính thức nằm trong `README.md`, `docs/REPRODUCIBILITY.md`, `reproduce.ps1` và GitHub Actions. Các đường dẫn `handoff/checks/...` bên dưới là nhật ký QA lịch sử trên máy phát triển, không nằm trong repo công khai và không phải điều kiện để chạy hoặc kiểm chứng fixture tái lập.
+
 ## Bản hoàn thiện web sau yêu cầu bàn giao
 
 Người dùng chốt chỉ hoàn thiện web, không làm lại báo cáo/bìa. Mở `MO-X10.cmd` hoặc `http://127.0.0.1:8870`; xem `BAN-GIAO-WEB.md`. Backend live đã nạp bản sửa HTTP/AI và giữ dữ liệu người dùng. Frontend được phục vụ trực tiếp từ thư mục web; tải lại trang để nhận bản mới.

@@ -1,0 +1,10 @@
+numpy==2.2.6
+pandas==2.3.3
+requests==2.34.2
+beautifulsoup4==4.14.2
+tzdata==2026.6
+ssi-sdk==3.3.2
+websocket-client==1.9.2
+httpx==0.28.1
+websockets==17.4
+pyarrow==21.0.0

@@ -66,6 +66,16 @@ pip install --target .runtime/ssi-v3-python -r requirements-ssi.txt
 
 Sao chép `.env.example` thành `.env` để điền khóa (`SSI_CONSUMER_ID`, `SSI_CONSUMER_SECRET`, `GOOGLE_CLIENT_ID`, `GEMINI_API_KEY`, `TAVILY_API_KEY`) — **tuyệt đối không commit `.env` lên Git**. Trên Windows có thể mã hóa DPAPI trong `.local-run/` qua `.\configure-ssi.ps1` và `.\configure-ai.ps1`.
 
+### Tái lập bằng một lệnh không cần khóa
+
+Từ PowerShell trên Windows, chạy:
+
+```powershell
+.\reproduce.ps1
+```
+
+Lệnh tạo `.venv-repro`, cài `requirements-test.txt`, dựng lại fixture tổng hợp tại ngày cố định `2026-11-27`, chạy đúng bộ máy tín hiệu/backtest, so SHA-256 với `repro_expected.json`, rồi chạy test Python và JavaScript. Fixture được tạo trong thư mục tạm, không trộn với dữ liệu SSI hoặc `analysis_data`. Xem [quy trình và phạm vi tái lập](docs/REPRODUCIBILITY.md).
+
 ---
 
 ## 5. Chạy sản phẩm
@@ -94,15 +104,22 @@ Mở trình duyệt tại <http://127.0.0.1:8870>. Khách xem được toàn b�
 ## 6. Kiểm thử & Đóng gói sạch
 
 ```powershell
-# 1. Bộ kiểm thử Python cốt lõi (HTTP/WS, bảo mật, Open API, Google Auth, iBoard Poller, Evidence/Session, Deploy)
+# Cài đầy đủ dependency test, bao gồm pyarrow và SSI SDK
+python -m pip install -r requirements-test.txt
+
+# 1. Dựng lại fixture và kiểm tra digest chuẩn
+python reproduce.py
+
+# 2. Bộ kiểm thử Python cốt lõi (HTTP/WS, bảo mật, Open API, Google Auth, iBoard Poller, Evidence/Session, Deploy)
 python -m unittest test_evidence_and_session test_account_google test_deploy_ready test_iboard_poller test_open_api test_web_platform test_ssi_v3 test_ssi_catalog test_ssi_pipeline test_discovery test_market_status test_ai_bridge test_app_security test_paper_trading test_foreign_intel test_liquidity_intel test_alert_rules -v
 
-# 2. Kiểm thử JavaScript (hội tụ Việt hóa, biểu đồ, công thức so sánh)
+# 3. Kiểm thử JavaScript (hội tụ Việt hóa, biểu đồ, công thức so sánh)
 node test_vi.js
 node test_chart_tools.js
 node test_workspace_math.js
+node test_stock_workspace.js
 
-# 3. Đóng gói và quét bí mật (xác nhận 0 khóa rò rỉ)
+# 4. Đóng gói và quét bí mật (xác nhận 0 khóa rò rỉ)
 python package_submission.py
 ```
 
