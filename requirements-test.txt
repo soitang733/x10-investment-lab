@@ -8,3 +8,4 @@ websocket-client==1.9.2
 httpx==0.28.1
 websockets==17.4
 pyarrow==21.0.0
+PyMuPDF==1.28.2
