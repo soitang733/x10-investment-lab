@@ -25,3 +25,8 @@ jobs:
       - name: Run Python release tests
         shell: pwsh
         run: ./reproduce.ps1 -SkipInstall
+      - name: Smoke test deployed production (when configured)
+        if: ${{ vars.X10_PRODUCTION_URL != '' }}
+        env:
+          X10_PRODUCTION_URL: ${{ vars.X10_PRODUCTION_URL }}
+        run: python production_smoke.py

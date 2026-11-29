@@ -260,6 +260,8 @@ def run_job(
         report["finished_at"] = datetime.now(VN).isoformat(timespec="seconds")
         if not prune_only:
             report["steps"]["publish_pipeline_state"] = publish_pipeline_state(data_dir, report)
+            from x10web.lineage import write_manifest
+            report["steps"]["lineage_manifest"] = write_manifest(data_dir, pipeline_report=report)
         _atomic_json(data_dir / "last_daily_eod_run.json", report)
     return report
 

@@ -40,3 +40,15 @@ python reproduce.py
 ```
 
 Commit thay đổi mã và `repro_expected.json` trong cùng một commit, kèm giải thích vì sao đầu ra thay đổi. GitHub Actions chạy lại quy trình trên mọi push và pull request.
+
+## Truy vết dữ liệu vận hành và kiểm tra production
+
+Pipeline EOD ghi `analysis_data/run_manifest.json` sau khi validation đạt. Manifest lưu tên tệp tương đối, kích thước, SHA-256, số dòng các bảng chính, nguồn SSI và ngày dữ liệu mới nhất; manifest không lưu credential, nội dung `.env` hoặc đường dẫn tuyệt đối.
+
+Endpoint `GET /v1/web/data-quality` cung cấp trạng thái validation, tính toàn vẹn artifact và các lần đồng bộ gần nhất. Có thể kiểm tra một bản deploy chỉ đọc bằng:
+
+```powershell
+python production_smoke.py --base-url https://ten-mien-x10.example
+```
+
+Lệnh kiểm tra trang chính, health, trạng thái web, chất lượng dữ liệu và Open API health; trả mã thoát khác 0 nếu có tuyến lỗi.

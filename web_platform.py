@@ -35,7 +35,7 @@ from x10web.ssi_iboard_poller import start_iboard_poller
 from x10web.legacy import ResearchAdapter
 from x10web.research import existing_adapter, status as research_status
 from x10web.market_status import quote_clock
-from x10web import alert_rules, foreign_intel, liquidity_intel, news_scraper, open_api, pdf_report, report_commentary, research_history, ssi_catalog
+from x10web import alert_rules, foreign_intel, lineage, liquidity_intel, news_scraper, open_api, pdf_report, report_commentary, research_history, ssi_catalog
 from x10web.discovery import discover, chart_data, market_pro_snapshot, trade_tape
 from x10web.supabase_auth import SupabaseAuth
 
@@ -1574,6 +1574,13 @@ class Handler(StockDataHandler):
                 return self.send_json({"error": "asset not found"}, HTTPStatus.NOT_FOUND)
             if parsed.path in {"/health", "/v1/web/status"}:
                 return self.send_json({"data": self.health()})
+            if parsed.path == "/v1/web/data-quality":
+                diagnostics = open_api.compute_diagnostics_payload(
+                    self.database_path, self.signals_database_path, ROOT
+                )
+                quality = lineage.quality_payload(self.analysis_dir, diagnostics)
+                quality["runtime_source"] = self.store.source
+                return self.send_json({"data": quality})
             if parsed.path == "/v1/web/auth-config":
                 cid = os.getenv("GOOGLE_CLIENT_ID", "").strip()
                 return self.send_json({"data": {

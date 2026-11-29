@@ -248,6 +248,11 @@ class HttpIntegrationTests(unittest.TestCase):
         status_fh, fh_res, _ = self.req('/v1/web/foreign-history?ticker=FPT')
         self.assertEqual(status_fh, 200)
         self.assertEqual(fh_res['data']['status'], 'OK')
+        status_dq, dq_res, _ = self.req('/v1/web/data-quality')
+        self.assertEqual(status_dq, 200)
+        self.assertEqual(dq_res['data']['source'], 'SSI')
+        self.assertEqual(dq_res['data']['runtime_source'], 'DEMO')
+        self.assertIn('artifact_integrity', dq_res['data'])
 
     def test_execution_cannot_exceed_the_capital_checked_by_pretrade(self):
         from web_platform import WebPaperStore

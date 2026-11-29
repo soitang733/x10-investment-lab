@@ -112,6 +112,8 @@ Giao diện gồm **11 màn hình** hoạt động liên thông qua `#overview`,
 - **Python `unittest`:** Kiểm thử đầy đủ SSI V3 normalization, phân loại VN30/VN100/chặn TPCP, reconnect 4 trạng thái, bảo mật mật khẩu/CSRF/Origin, đồng hồ kênh/UTC+7, chống double-spend ticket, VaR/CVaR, Z-score bất thường, fallback nến tăng dần, `backtest-equity`, `foreign-history`, và quy tắc cảnh báo mở rộng.
 - **JavaScript:** `test_vi.js` (tính ổn định bản dịch lặp, ẩn ticket riêng tư) và `test_chart_tools.js`.
 - **Trình duyệt thật (Edge Headless, desktop & mobile 390px, sáng/tối):** Kiểm tra không có lỗi JavaScript/HTTP 5xx, không tràn ngang ở 390px, đối chiếu công thức `#method` sai số ≤ `1e-8`, và kiểm chứng đóng gói nộp bài (`0` khóa bí mật).
+- **Tái lập và truy vết:** `reproduce.ps1` dựng fixture cố định, đối chiếu SHA-256 và chạy toàn bộ test phát hành. Pipeline EOD tạo `run_manifest.json` với hash artifact, số dòng và kết quả validation; endpoint `/v1/web/data-quality` cho phép đối chiếu trạng thái trên bản chạy.
+- **Kiểm tra production:** `production_smoke.py` kiểm tra chỉ đọc trang chính, health, trạng thái web, chất lượng dữ liệu và Open API health; GitHub Actions tự chạy bước này khi cấu hình biến `X10_PRODUCTION_URL`.
 
 ---
 

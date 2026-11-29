@@ -29,6 +29,7 @@ bootstrap_remaining.py build_supabase_bundle.py materialize_raw_baseline.py
 migrate_data_lineage.py optimize_unified_strategy.py portfolio_experiments.py
 recover_pipeline_state.py robust_optimizer.py strategy_ablation.py telegram_bot.py
 validate_news_ai.py
+production_smoke.py
 package_submission.py reproduce.py reproduce.ps1 repro_expected.json chart_tools.js configure-ai.ps1 configure-ssi.ps1
 start-x10.ps1 stop-x10.ps1 run-ssi-pipeline.ps1 install_ssi_daily_task.ps1
 deploy_check.ps1 install_api_task.ps1 install_bootstrap_task.ps1

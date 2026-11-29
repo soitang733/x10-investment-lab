@@ -111,7 +111,7 @@ python -m pip install -r requirements-test.txt
 python reproduce.py
 
 # 2. Bộ kiểm thử Python cốt lõi (HTTP/WS, bảo mật, Open API, Google Auth, iBoard Poller, Evidence/Session, Deploy)
-python -m unittest test_evidence_and_session test_account_google test_deploy_ready test_iboard_poller test_open_api test_web_platform test_ssi_v3 test_ssi_catalog test_ssi_pipeline test_discovery test_market_status test_ai_bridge test_app_security test_paper_trading test_foreign_intel test_liquidity_intel test_alert_rules -v
+python -m unittest test_evidence_and_session test_account_google test_deploy_ready test_iboard_poller test_open_api test_web_platform test_ssi_v3 test_ssi_catalog test_ssi_pipeline test_discovery test_market_status test_ai_bridge test_app_security test_paper_trading test_foreign_intel test_liquidity_intel test_alert_rules test_data_lineage test_production_smoke -v
 
 # 3. Kiểm thử JavaScript (hội tụ Việt hóa, biểu đồ, công thức so sánh)
 node test_vi.js
@@ -121,6 +121,14 @@ node test_stock_workspace.js
 
 # 4. Đóng gói và quét bí mật (xác nhận 0 khóa rò rỉ)
 python package_submission.py
+```
+
+Sau mỗi pipeline EOD thành công, X10 tạo `analysis_data/run_manifest.json` gồm SHA-256, số dòng theo bảng, ngày thị trường và kết quả validation, không chứa khóa hay đường dẫn riêng tư. Trạng thái rút gọn được đọc tại `GET /v1/web/data-quality`.
+
+Kiểm tra bản đã triển khai mà không làm thay đổi dữ liệu:
+
+```powershell
+python production_smoke.py --base-url https://ten-mien-x10.example
 ```
 
 ---
