@@ -1,0 +1,42 @@
+{
+  "price": 45000.0,
+  "price_as_of": "2026-11-20T14:45:00.024000+07:00",
+  "book_as_of": "2026-11-20T14:45:00.000000+07:00",
+  "bids": [
+    {
+      "price": 45000.0,
+      "quantity": 197100.0
+    },
+    {
+      "price": 44950.0,
+      "quantity": 42200.0
+    },
+    {
+      "price": 44900.0,
+      "quantity": 519900.0
+    }
+  ],
+  "asks": [
+    {
+      "price": 45050.0,
+      "quantity": 37200.0
+    },
+    {
+      "price": 45100.0,
+      "quantity": 54300.0
+    },
+    {
+      "price": 45150.0,
+      "quantity": 21100.0
+    }
+  ],
+  "foreign_buy_value": 190506514800.0,
+  "foreign_sell_value": 347521285750.0,
+  "foreign_room_total": 924006547.0,
+  "foreign_room_remaining": 445079430.0,
+  "price_unit": "VND",
+  "quantity_unit": "shares",
+  "ticker": "FPT",
+  "source": "SSI",
+  "as_of": "2026-11-20T15:33:00.000000+07:00"
+}

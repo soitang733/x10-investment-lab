@@ -1,0 +1,10 @@
+*
+!vercel.json
+!api
+!api/**
+!web
+!web/**
+!app-icon.svg
+!brand-x10.png
+!chart_tools.js
+!manifest.webmanifest

@@ -1,0 +1,444 @@
+/* Liquidity Intelligence & Execution Planning Desk (#liquidity) */
+#liq-pro-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  max-width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.liq-grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+
+.liq-grid-equal {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  min-width: 0;
+}
+
+.liq-hero-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.liq-symbol-block {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.liq-grade-badge {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  flex: 0 0 auto;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+}
+
+.liq-grade-badge strong {
+  font-size: 20px;
+  line-height: 1.05;
+}
+
+.liq-grade-badge span {
+  font-size: 10px;
+  opacity: 0.85;
+}
+
+.liq-grade-badge.grade-b {
+  border-color: rgba(14, 165, 233, 0.35);
+  background: rgba(14, 165, 233, 0.12);
+  color: #0284c7;
+}
+
+.liq-grade-badge.grade-c {
+  border-color: rgba(245, 158, 11, 0.4);
+  background: rgba(245, 158, 11, 0.12);
+  color: #d97706;
+}
+
+.liq-grade-badge.grade-d {
+  border-color: rgba(244, 63, 94, 0.4);
+  background: rgba(244, 63, 94, 0.12);
+  color: #e11d48;
+}
+
+.liq-title-meta h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.liq-title-meta p {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--muted, #64748b);
+}
+
+.liq-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.liq-kpi-box {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line, rgba(148, 163, 184, 0.24));
+  background: rgba(148, 163, 184, 0.06);
+  min-width: 0;
+}
+
+.liq-kpi-box span {
+  display: block;
+  font-size: 11px;
+  color: var(--muted, #64748b);
+  margin-bottom: 3px;
+}
+
+.liq-kpi-box strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.liq-kpi-box small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted, #64748b);
+  margin-top: 2px;
+}
+
+.liq-pillars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.liq-pillar-row {
+  display: grid;
+  grid-template-columns: minmax(0, 190px) minmax(0, 1fr) 46px;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+}
+
+.liq-pillar-track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.18);
+  overflow: hidden;
+}
+
+.liq-pillar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0d9488, #10b981);
+}
+
+.liq-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.liq-flag {
+  font-size: 11.5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  background: rgba(245, 158, 11, 0.11);
+  color: #b45309;
+}
+
+.liq-flag.high {
+  border-color: rgba(244, 63, 94, 0.35);
+  background: rgba(244, 63, 94, 0.1);
+  color: #be123c;
+}
+
+.liq-flag.ok {
+  border-color: rgba(16, 185, 129, 0.35);
+  background: rgba(16, 185, 129, 0.1);
+  color: #047857;
+}
+
+.liq-planner-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.liq-seg {
+  display: inline-flex;
+  border-radius: 8px;
+  border: 1px solid var(--line, rgba(148, 163, 184, 0.3));
+  overflow: hidden;
+}
+
+.liq-seg button {
+  border: 0;
+  border-radius: 0;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+#liq-pro-workspace .liq-seg button.active,
+#liq-pro-workspace .liq-seg button.active:focus,
+#liq-pro-workspace .liq-seg button.active:hover {
+  background: #0f766e;
+  color: #fff;
+}
+
+.liq-cap-input {
+  width: 155px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line, rgba(148, 163, 184, 0.3));
+  font-weight: 600;
+}
+
+.liq-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.liq-chip-btn {
+  padding: 4px 10px;
+  font-size: 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line, rgba(148, 163, 184, 0.32));
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+#liq-pro-workspace .liq-chip-btn.active,
+#liq-pro-workspace .liq-chip-btn.active:focus,
+#liq-pro-workspace .liq-chip-btn.active:hover {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: #fff;
+}
+
+.liq-plan-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.liq-plan-card {
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line, rgba(148, 163, 184, 0.24));
+  background: rgba(148, 163, 184, 0.05);
+}
+
+.liq-plan-card h4 {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted, #64748b);
+}
+
+.liq-plan-kv {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  padding: 3px 0;
+}
+
+.liq-guidance {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  background: rgba(13, 148, 136, 0.09);
+  border-left: 3px solid #0d9488;
+}
+
+.liq-book-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.liq-book-side h4 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.liq-book-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 74px 1fr 78px;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  margin-bottom: 4px;
+  font-size: 12.5px;
+  overflow: hidden;
+  background: rgba(148, 163, 184, 0.05);
+}
+
+.liq-book-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+.liq-book-side.bid .liq-book-bar {
+  right: 0;
+  background: #10b981;
+}
+
+.liq-book-side.ask .liq-book-bar {
+  left: 0;
+  background: #f43f5e;
+}
+
+.liq-vp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.liq-vp-row {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr) 74px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.liq-vp-row.is-poc .liq-vp-price {
+  font-weight: 800;
+  color: #d97706;
+}
+
+.liq-vp-bar-wrap {
+  height: 14px;
+  border-radius: 4px;
+  background: rgba(148, 163, 184, 0.14);
+  overflow: hidden;
+  display: flex;
+}
+
+.liq-vp-row.in-va .liq-vp-bar-wrap {
+  box-shadow: inset 0 0 0 1px rgba(13, 148, 136, 0.45);
+}
+
+.liq-vp-up {
+  background: #10b981;
+  height: 100%;
+}
+
+.liq-vp-down {
+  background: #f43f5e;
+  height: 100%;
+}
+
+.liq-svg-wrap {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.liq-svg-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.liq-chart-tip {
+  min-height: 20px;
+  font-size: 12px;
+  color: var(--muted, #64748b);
+  margin-top: 6px;
+}
+
+.liq-peer-row {
+  cursor: pointer;
+}
+
+.liq-peer-row:hover {
+  background: rgba(13, 148, 136, 0.08);
+}
+
+.liq-peer-row.is-current {
+  background: rgba(13, 148, 136, 0.13);
+  font-weight: 700;
+}
+
+.liq-legacy-fold {
+  margin-top: 6px;
+  border: 1px dashed var(--line, rgba(148, 163, 184, 0.3));
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.liq-legacy-fold > summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--muted, #64748b);
+}
+
+@media (max-width: 1060px) {
+  .liq-grid-2,
+  .liq-grid-equal {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .liq-kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .liq-plan-cards,
+  .liq-book-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .liq-pillar-row {
+    grid-template-columns: minmax(0, 140px) minmax(0, 1fr) 40px;
+  }
+}

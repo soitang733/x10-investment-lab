@@ -1,0 +1,5 @@
+# Official V3 SDK isolated under .runtime/ssi-v3-python.
+ssi-sdk==3.3.2
+websocket-client==1.9.2
+httpx==0.28.1
+websockets==17.4

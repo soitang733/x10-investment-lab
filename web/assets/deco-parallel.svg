@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 64" fill="none" aria-hidden="true">
+  <g stroke="#fff" stroke-width="1" stroke-linecap="round">
+    <path d="M0 30C48 30 84 14 132 14C180 14 216 30 280 30" opacity=".58"/>
+    <path d="M0 40C48 40 84 24 132 24C180 24 216 40 280 40" opacity=".4"/>
+    <path d="M0 50C48 50 84 34 132 34C180 34 216 50 280 50" opacity=".26"/>
+    <path d="M0 60C48 60 84 44 132 44C180 44 216 60 280 60" opacity=".16"/>
+  </g>
+  <g fill="#fff">
+    <circle cx="132" cy="14" r="1.4" opacity=".5"/>
+    <circle cx="132" cy="24" r="1.2" opacity=".36"/>
+    <circle cx="132" cy="34" r="1" opacity=".26"/>
+  </g>
+</svg>

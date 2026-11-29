@@ -1,0 +1,925 @@
+/* ==========================================================================
+   X10 TERMINAL PRO — SSI iBoard Pro + FireAnt Terminal PO Upgrade
+   ========================================================================== */
+
+/* 1. Enhanced 12-Sector Treemap (.treemap-stage + Finviz/FireAnt Dark Board Aesthetic) */
+.treemap-stage {
+  height: 560px !important;
+  background: #0f172a !important;
+  border: 1px solid #1e293b !important;
+  border-radius: 10px;
+}
+
+@media (max-width: 760px) {
+  .treemap-stage {
+    height: 420px !important;
+  }
+}
+
+.treemap-sector {
+  padding: 2px !important;
+  background: #0f172a !important;
+  border: 1px solid #0f172a !important;
+}
+
+.treemap-sector .heat-sector-heading {
+  background: #182233 !important;
+  color: #e2e8f0 !important;
+  padding: 3px 7px !important;
+  min-height: 24px !important;
+  height: 24px !important;
+  font-size: 11px !important;
+  border-radius: 3px 3px 0 0;
+}
+
+.treemap-sector .heat-sector-heading b {
+  color: #f8fafc !important;
+  font-weight: 700;
+}
+
+.treemap-tile.heat-stock {
+  border: 1px solid #0f172a !important;
+  border-radius: 2px !important;
+  padding: 2px 3px !important;
+  line-height: 1.15 !important;
+  gap: 1px;
+}
+
+.treemap-tile.heat-stock:hover {
+  filter: brightness(1.13);
+  z-index: 6;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.78);
+}
+
+.treemap-tile.heat-stock b,
+.treemap-tile.heat-stock span {
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: clip;
+}
+
+.treemap-tile.tile-xl b { font-size: 15px !important; font-weight: 800; }
+.treemap-tile.tile-xl span { font-size: 12px !important; font-weight: 650; }
+.treemap-tile.tile-lg b { font-size: 12.5px !important; font-weight: 800; }
+.treemap-tile.tile-lg span { font-size: 10.5px !important; font-weight: 650; }
+.treemap-tile.tile-md b { font-size: 10.5px !important; font-weight: 750; }
+.treemap-tile.tile-md span { font-size: 9px !important; font-weight: 600; }
+.treemap-tile.tile-sm b { font-size: 9.5px !important; font-weight: 700; }
+.treemap-tile.tile-sm span { display: none !important; }
+.treemap-tile.tile-micro b,
+.treemap-tile.tile-micro span { display: none !important; }
+
+.treemap-tooltip {
+  min-width: 268px !important;
+  max-width: 300px !important;
+  padding: 10px 12px !important;
+}
+
+.treemap-tooltip .tt-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 14px;
+  font-size: 11px;
+  margin-top: 6px;
+}
+
+.treemap-tooltip .tt-grid span {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.treemap-tooltip .tt-grid b {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.treemap-tooltip .tt-hint {
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.treemap-board-seg {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 2px;
+}
+
+.treemap-board-seg button {
+  min-height: 26px !important;
+  padding: 3px 9px !important;
+  font-size: 11px !important;
+  border-radius: 5px !important;
+}
+
+.treemap-board-seg button.selected {
+  background: var(--accent) !important;
+  color: var(--accent-ink) !important;
+}
+
+/* 2. #overview — Market Intelligence Pro (VN-Index Impact + Sector Leaders + Foreign Top) */
+.x10-mpro-panel {
+  margin-bottom: 16px;
+}
+
+.x10-mpro-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.x10-mpro-head h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.x10-mpro-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 1180px) {
+  .x10-mpro-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.x10-mpro-card {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.x10-mpro-card-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.x10-mpro-card-top h3 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 750;
+}
+
+.x10-mpro-card-top small {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.x10-impact-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.x10-impact-col {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.x10-impact-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  border: 0;
+  border-radius: 6px;
+  padding: 5px 8px;
+  min-height: 28px;
+  background: color-mix(in srgb, var(--panel) 80%, transparent);
+  color: var(--text);
+  cursor: pointer;
+  overflow: hidden;
+  text-align: left;
+  font-size: 11.5px;
+}
+
+.x10-impact-row:hover {
+  outline: 1px solid var(--accent);
+}
+
+.x10-impact-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+  opacity: 0.18;
+}
+
+.x10-impact-fill.is-up {
+  background: #10b981;
+}
+
+.x10-impact-fill.is-down {
+  background: #ef4444;
+}
+
+.x10-impact-row b,
+.x10-impact-row span {
+  position: relative;
+  z-index: 1;
+}
+
+.x10-impact-row b {
+  font-weight: 750;
+}
+
+.x10-impact-row span {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.x10-sector-list {
+  display: grid;
+  gap: 5px;
+}
+
+.x10-sector-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  border: 0;
+  border-radius: 6px;
+  padding: 5px 8px;
+  min-height: 28px;
+  background: color-mix(in srgb, var(--panel) 80%, transparent);
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  font-size: 11.5px;
+}
+
+.x10-sector-row:hover {
+  outline: 1px solid var(--accent);
+}
+
+.x10-sector-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 650;
+}
+
+.x10-sector-bar {
+  height: 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--line) 80%, transparent);
+  overflow: hidden;
+}
+
+.x10-sector-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.x10-sector-val {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 11px;
+  min-width: 52px;
+  text-align: right;
+}
+
+.x10-foreign-summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--panel) 82%, transparent);
+}
+
+/* 3. #stock — Live Trading Desk & 10-Session Foreign Flow */
+@media (min-width: 1220px) {
+  .stock-primary-grid {
+    grid-template-columns: minmax(0, 1fr) 336px !important;
+  }
+}
+
+.x10-stock-desk {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.x10-desk-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.x10-desk-head h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.x10-active-bar-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.x10-active-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  font-weight: 650;
+}
+
+.x10-active-track {
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+  background: color-mix(in srgb, var(--line) 85%, transparent);
+}
+
+.x10-active-buy {
+  background: #10b981;
+  height: 100%;
+}
+
+.x10-active-sell {
+  background: #ef4444;
+  height: 100%;
+}
+
+.x10-desk-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.x10-desk-table th,
+.x10-desk-table td {
+  padding: 4px 5px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  text-align: right;
+}
+
+.x10-desk-table th:first-child,
+.x10-desk-table td:first-child {
+  text-align: left;
+}
+
+.x10-tape-scroll {
+  max-height: 195px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel2);
+}
+
+.x10-tape-badge {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 750;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.x10-tape-badge.is-buy {
+  background: color-mix(in srgb, #10b981 18%, transparent);
+  color: #059669;
+}
+
+.x10-tape-badge.is-sell {
+  background: color-mix(in srgb, #ef4444 18%, transparent);
+  color: #dc2626;
+}
+
+.x10-tape-badge.is-neutral {
+  background: color-mix(in srgb, var(--muted) 18%, transparent);
+  color: var(--muted);
+}
+
+.x10-foreign-panel {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.x10-foreign-bars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(38px, 1fr));
+  gap: 6px;
+  align-items: end;
+  height: 110px;
+  margin-top: 8px;
+}
+
+.x10-fbar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  height: 100%;
+  justify-content: flex-end;
+  font-size: 9.5px;
+}
+
+.x10-fbar-fill {
+  width: 100%;
+  max-width: 24px;
+  border-radius: 4px 4px 0 0;
+  min-height: 4px;
+}
+
+/* 4. #market — Screener Pro Fundamental & Technical Filters */
+.x10-screener-pro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 12px;
+  padding: 10px 12px;
+  margin: 10px 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+}
+
+.x10-screener-pro label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 0;
+}
+
+.x10-screener-pro input[type='number'] {
+  width: 92px;
+  min-height: 30px;
+  height: 30px;
+  font-size: 12px;
+  padding: 4px 8px;
+}
+
+.x10-screener-check {
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 7px !important;
+  color: var(--text) !important;
+  min-height: 30px;
+  white-space: nowrap;
+  padding: 0 4px;
+  cursor: pointer;
+}
+
+.x10-screener-pro input[type='checkbox'] {
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  min-height: 16px !important;
+  flex: 0 0 16px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  accent-color: var(--accent);
+}
+
+#discover-table .universe-table th,
+#discover-table .universe-table td {
+  padding: 8px 6px !important;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+#discover-table .symbol-link small {
+  max-width: 128px;
+}
+
+#discover-table .spark {
+  width: 64px;
+  height: 24px;
+}
+
+/* 5. #derivatives — Futures Pro Chart + Order Book Desk */
+.x10-deriv-desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(270px, 1fr);
+  gap: 14px;
+  margin: 14px 0 18px;
+}
+
+@media (max-width: 980px) {
+  .x10-deriv-desk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.x10-deriv-card {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  min-width: 0;
+}
+
+.x10-deriv-card h4 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+/* 6. Global Command Palette (Ctrl + K) */
+.x10-cmdk-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  min-height: 32px;
+  font-size: 11.5px;
+  font-weight: 650;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.x10-cmdk-btn kbd {
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--muted);
+  font-family: inherit;
+}
+
+.x10-cmdk-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 72px 16px 24px;
+}
+
+.x10-cmdk-backdrop[hidden] {
+  display: none;
+}
+
+.x10-cmdk-modal {
+  width: min(640px, 100%);
+  max-height: 75vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+  overflow: hidden;
+}
+
+.x10-cmdk-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.x10-cmdk-input {
+  flex: 1 1 auto;
+  border: 0 !important;
+  outline: none !important;
+  background: transparent !important;
+  font-size: 15px !important;
+  color: var(--text) !important;
+  min-height: 32px !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+
+.x10-cmdk-results {
+  overflow-y: auto;
+  padding: 8px;
+  display: grid;
+  gap: 3px;
+}
+
+.x10-cmdk-group {
+  font-size: 10px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  padding: 6px 10px 3px;
+}
+
+.x10-cmdk-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 10px;
+  min-height: 38px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.x10-cmdk-item.is-active,
+.x10-cmdk-item:hover {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.x10-cmdk-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.x10-cmdk-code {
+  display: inline-grid;
+  place-items: center;
+  min-width: 54px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+  font-weight: 800;
+  font-size: 11.5px;
+}
+
+.x10-cmdk-sub {
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.x10-cmdk-foot {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 14px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* 7. Global KPI Alignment, Sticky Footer, Filter Width & Ticker Tape Polish */
+.metrics .metric {
+  justify-content: flex-start !important;
+  gap: 4px !important;
+}
+
+.metrics .metric > strong {
+  margin-top: 4px !important;
+  font-size: 24px !important;
+}
+
+.metrics .metric .detail {
+  margin-top: 2px !important;
+  font-size: 11.5px !important;
+  color: var(--muted);
+}
+
+#ranking-filter {
+  max-width: 240px;
+}
+
+.workspace {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.workspace > main {
+  flex: 1 0 auto;
+  padding-bottom: 68px;
+}
+
+.x10-tape-viewport {
+  mask-image: linear-gradient(90deg, transparent 0, #000 34px, #000 calc(100% - 34px), transparent 100%) !important;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 34px, #000 calc(100% - 34px), transparent 100%) !important;
+}
+
+/* 8. Global Checkbox/Radio Guard, Crisp Preset Chips, Alerts, Auth CTA & Header Copy */
+input[type="checkbox"],
+input[type="radio"] {
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  min-height: 16px !important;
+  padding: 0 !important;
+  flex: 0 0 16px !important;
+  accent-color: var(--accent);
+}
+
+.po-capital-chips {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin: 10px 0 12px;
+}
+
+.po-capital-chips > span {
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+#pretrade-form .po-capital-chips button,
+#absorb-form .po-capital-chips button,
+#stress-form .stress-presets button,
+.po-capital-chips button,
+.stress-presets button {
+  background: var(--panel2) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: none !important;
+  min-height: 26px !important;
+  height: 26px !important;
+  padding: 2px 7px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  border-radius: 7px !important;
+  white-space: nowrap;
+}
+
+#pretrade-form .po-capital-chips button:hover,
+#absorb-form .po-capital-chips button:hover,
+#stress-form .stress-presets button:hover,
+.po-capital-chips button:hover,
+.stress-presets button:hover {
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+  background: color-mix(in srgb, var(--accent) 8%, var(--panel)) !important;
+}
+
+#pretrade-form .po-capital-chips button.is-active,
+#absorb-form .po-capital-chips button.is-active,
+#stress-form .stress-presets button.is-active,
+.po-capital-chips button.is-active,
+.stress-presets button.is-active {
+  background: color-mix(in srgb, var(--accent) 14%, var(--panel)) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+  font-weight: 700 !important;
+}
+
+#alerts .panel-heading {
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+
+#alerts .panel-heading h2 {
+  flex: 1 1 240px;
+  margin: 0;
+}
+
+#alerts .panel-heading .inline {
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#alerts .panel-heading .inline button {
+  min-height: 28px;
+  padding: 4px 9px;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+#auth-form button[value="login"] {
+  background: linear-gradient(135deg, #0d9488, #0284c7) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  font-weight: 650;
+}
+
+.heading .source::after {
+  content: 'Dữ liệu SSI · UTC+7' !important;
+}
+
+/* 7. #overview Hero Full-Width (Option A: drop 4-ticker quick book, pair Breadth + Movers cleanly below) */
+.product-home .market-hero.hero-fullwidth {
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 0 !important;
+  margin-bottom: 16px !important;
+}
+
+.product-home .market-hero.hero-fullwidth > .hero-panel {
+  width: 100%;
+  min-width: 0;
+}
+
+.product-home .market-hero.hero-fullwidth .tvp-shell.is-compact .tvp-main-wrap {
+  height: 400px;
+}
+
+.product-home .overview-pulse-row {
+  display: grid;
+  grid-template-columns: minmax(300px, 0.92fr) minmax(0, 1.85fr);
+  gap: 16px;
+  align-items: stretch;
+  margin: 0 0 18px;
+}
+
+.product-home .overview-pulse-row > .panel {
+  margin: 0 !important;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.product-home .overview-pulse-row .breadth-panel h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+}
+
+.product-home .overview-pulse-row .breadth-panel p {
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+
+.product-home .overview-pulse-row .wide-movers {
+  margin: 0 !important;
+}
+
+.product-home .overview-pulse-row .wide-movers .panel-heading {
+  margin-bottom: 10px;
+}
+
+.product-home .overview-pulse-row .wide-movers .mover-tabs {
+  margin-bottom: 12px;
+}
+
+.product-home .overview-pulse-row .wide-movers .movers {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px 14px !important;
+}
+
+.product-home .overview-pulse-row .wide-movers .mover-row {
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+}
+
+@media (max-width: 1080px) {
+  .product-home .overview-pulse-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .product-home .market-hero.hero-fullwidth .tvp-shell.is-compact .tvp-main-wrap {
+    height: 295px;
+    min-height: 270px;
+  }
+  .product-home .overview-pulse-row .wide-movers .movers {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}

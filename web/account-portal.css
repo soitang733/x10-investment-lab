@@ -1,0 +1,139 @@
+/* X10 Account Portal & Google Sign-In (#profile + #auth-dialog) */
+#account-portal-root {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  max-width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.acct-grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 16px;
+  min-width: 0;
+}
+
+.acct-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.acct-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.acct-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  object-fit: cover;
+  border: 2px solid rgba(13, 148, 136, 0.45);
+  background: linear-gradient(135deg, #0f766e, #0284c7);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.acct-meta h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.acct-sub {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--muted, #64748b);
+  word-break: break-word;
+}
+
+.acct-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.acct-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.acct-stat-card {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line, rgba(148, 163, 184, 0.28));
+  background: rgba(15, 118, 110, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.acct-stat-card small {
+  font-size: 12px;
+  color: var(--muted, #64748b);
+}
+
+.acct-stat-card strong {
+  font-size: 18px;
+}
+
+.acct-google-box {
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px dashed rgba(2, 132, 199, 0.45);
+  background: rgba(2, 132, 199, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.auth-google-slot {
+  margin: 8px 0 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line, rgba(148, 163, 184, 0.26));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.auth-google-slot:empty {
+  display: none;
+}
+
+.acct-supabase-google {
+  min-height: 42px;
+  width: min(100%, 320px);
+  border-color: #b8e2db !important;
+  background: #e6f5f3 !important;
+  color: #08776e !important;
+  font-weight: 700;
+}
+
+.acct-supabase-google:hover:not(:disabled) {
+  border-color: #95d4c9 !important;
+  background: #d6efea !important;
+}
+
+.acct-msg {
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+@media (max-width: 980px) {
+  .acct-grid-2,
+  .acct-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,7 @@
+# Standalone web runtime; original requirements.txt is preserved.
+numpy==2.2.6
+pandas==2.3.3
+requests==2.34.2
+beautifulsoup4==4.14.2
+websockets==16.1.1
+tzdata==2026.6

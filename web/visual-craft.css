@@ -1,0 +1,586 @@
+/* X10 Investment Lab — Visual Artistry, Rich Color System & Kinetic Motion Layer */
+
+/* ==========================================================================
+   1. PER-ROUTE MULTI-HUE PALETTE & ATMOSPHERIC CANVAS
+   ========================================================================== */
+body {
+  --hero-a: #0d9488;
+  --hero-b: #0284c7;
+  --hero-c: #6366f1;
+}
+
+body[data-view="overview"]    { --hero-a: #0d9488; --hero-b: #0284c7; --hero-c: #6366f1; }
+body[data-view="stock"]       { --hero-a: #059669; --hero-b: #0891b2; --hero-c: #3b82f6; }
+body[data-view="market"]      { --hero-a: #4f46e5; --hero-b: #06b6d4; --hero-c: #10b981; }
+body[data-view="derivatives"] { --hero-a: #7c3aed; --hero-b: #0d9488; --hero-c: #ec4899; }
+body[data-view="portfolio"]   { --hero-a: #2563eb; --hero-b: #7c3aed; --hero-c: #0d9488; }
+body[data-view="trading"]     { --hero-a: #059669; --hero-b: #0d9488; --hero-c: #0284c7; }
+body[data-view="strategy"]    { --hero-a: #4f46e5; --hero-b: #0d9488; --hero-c: #f59e0b; }
+body[data-view="liquidity"]   { --hero-a: #0891b2; --hero-b: #2563eb; --hero-c: #10b981; }
+body[data-view="alerts"]      { --hero-a: #0f766e; --hero-b: #0284c7; --hero-c: #6366f1; }
+body[data-view="ai"]          { --hero-a: #2563eb; --hero-b: #4f46e5; --hero-c: #0891b2; }
+body[data-view="method"]      { --hero-a: #0f766e; --hero-b: #3b82f6; --hero-c: #8b5cf6; }
+
+body.light {
+  background-color: #f1f5fa !important;
+  background-image:
+    radial-gradient(620px 360px at 18% -4%, color-mix(in srgb, var(--hero-a) 11%, transparent), transparent 70%),
+    radial-gradient(560px 340px at 92% 6%, color-mix(in srgb, var(--hero-b) 10%, transparent), transparent 70%),
+    radial-gradient(520px 320px at 72% 88%, color-mix(in srgb, var(--hero-c) 6%, transparent), transparent 72%) !important;
+}
+
+body:not(.light) {
+  background-color: #060f1a !important;
+  background-image:
+    radial-gradient(680px 380px at 22% -4%, color-mix(in srgb, var(--hero-a) 18%, transparent), transparent 72%),
+    radial-gradient(620px 380px at 90% 8%, color-mix(in srgb, var(--hero-b) 15%, transparent), transparent 72%),
+    radial-gradient(540px 320px at 64% 92%, color-mix(in srgb, var(--hero-c) 11%, transparent), transparent 74%) !important;
+}
+
+/* ==========================================================================
+   2. VIBRANT SIDEBAR, LUMINOUS X10 BRAND & LIVE BEACON
+   ========================================================================== */
+.sidebar {
+  background:
+    radial-gradient(240px 180px at 18% 6%, rgba(20, 184, 166, 0.22), transparent 75%),
+    linear-gradient(180deg, #0b2138 0%, #09182a 55%, #06101c 100%) !important;
+}
+
+.sidebar .brand .mark {
+  background: linear-gradient(135deg, #5eead4 0%, #38bdf8 55%, #818cf8 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  filter: drop-shadow(0 4px 14px rgba(45, 212, 191, 0.28));
+}
+
+body.light .sidebar nav a.active,
+.sidebar nav a.active,
+body.light .sidebar .auxiliary-nav a.active,
+.sidebar .auxiliary-nav a.active {
+  background: linear-gradient(135deg, var(--hero-a), var(--hero-b)) !important;
+  box-shadow: inset 3px 0 0 #ffffff, 0 8px 20px color-mix(in srgb, var(--hero-a) 36%, transparent) !important;
+}
+
+.connection {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+}
+
+.connection::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--positive);
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65);
+  animation: x10-beacon-ping 2.2s infinite;
+}
+
+/* ==========================================================================
+   3. ANIMATED LIVE TICKER TAPE (#x10-ticker-tape)
+   ========================================================================== */
+.x10-ticker-tape {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--hero-a) 8%, var(--panel)), var(--panel), color-mix(in srgb, var(--hero-b) 8%, var(--panel)));
+}
+
+.x10-tape-live {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--positive);
+  background: color-mix(in srgb, var(--positive) 12%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--positive) 30%, var(--line));
+}
+
+.x10-tape-live i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--positive);
+  animation: x10-beacon-ping 1.8s infinite;
+}
+
+.x10-tape-viewport {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent);
+}
+
+.x10-tape-track {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  will-change: transform;
+}
+
+.x10-tape-toggle {
+  flex: none;
+  min-height: 24px !important;
+  height: 24px !important;
+  padding: 0 8px !important;
+  font-size: 10px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--line) !important;
+  background: var(--panel) !important;
+  color: var(--muted) !important;
+}
+
+.x10-tape-toggle:hover {
+  border-color: var(--hero-a) !important;
+  color: var(--text) !important;
+}
+
+.x10-tape-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px !important;
+  min-height: 22px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--line) !important;
+  background: var(--panel) !important;
+  color: var(--text) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  white-space: nowrap;
+  box-shadow: none !important;
+}
+
+.x10-tape-chip:hover {
+  border-color: var(--hero-a) !important;
+  transform: translateY(-1px);
+}
+
+.x10-tape-chip b { color: var(--text); }
+.x10-tape-chip .tape-pct { font-weight: 700; }
+.x10-tape-chip.up .tape-pct { color: var(--positive); }
+.x10-tape-chip.down .tape-pct { color: var(--negative); }
+.x10-tape-chip.flat .tape-pct { color: var(--flat); }
+
+@keyframes x10-marquee {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* ==========================================================================
+   4. ILLUSTRATED GRADIENT HERO BANNER (.heading + #x10-hero-art)
+   ========================================================================== */
+.heading {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  padding: 14px 20px !important;
+  margin: 2px 0 14px !important;
+  border-radius: 15px !important;
+  border: 1px solid color-mix(in srgb, var(--hero-a) 26%, var(--line)) !important;
+  background: linear-gradient(120deg,
+    color-mix(in srgb, var(--hero-a) 13%, var(--panel)) 0%,
+    color-mix(in srgb, var(--hero-b) 9%, var(--panel)) 58%,
+    var(--panel) 100%) !important;
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--hero-a) 8%, transparent) !important;
+  overflow: hidden !important;
+  isolation: isolate;
+}
+
+.heading:before {
+  content: '' !important;
+  display: block !important;
+  position: absolute !important;
+  width: 280px;
+  height: 280px;
+  right: 120px;
+  top: -140px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--hero-b) 24%, transparent), transparent 68%);
+  pointer-events: none;
+  z-index: -1;
+  animation: x10-orb-drift 9s ease-in-out infinite alternate;
+}
+
+.heading:after {
+  display: none !important;
+}
+
+.heading > div:first-child {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.heading .eyebrow {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--hero-a), var(--hero-b));
+  color: #ffffff !important;
+  font-size: 9px !important;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+}
+
+.heading h1#page-title {
+  font-size: 26px !important;
+  margin: 2px 0 4px !important;
+  background: linear-gradient(120deg, var(--text) 62%, var(--hero-a));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+}
+
+.x10-hero-art {
+  flex: none;
+  width: 228px;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.x10-hero-art svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.heading .source {
+  flex: none;
+  border-left: 3px solid var(--hero-a) !important;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--hero-a) 12%, transparent) !important;
+}
+
+/* ==========================================================================
+   5. INSTITUTIONAL KPI CARDS (.metrics .metric), INDEX CARDS & WORKFLOW STEPS
+   ========================================================================== */
+.metrics .metric {
+  --card-accent: var(--hero-a, #0d9488);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 0;
+  padding: 12px 15px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 12px !important;
+  background: var(--panel) !important;
+  box-shadow: 0 2px 10px rgba(15, 37, 55, 0.04) !important;
+  transition: transform 0.2s cubic-bezier(.22,1,.36,1), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.metrics .metric::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--card-accent), color-mix(in srgb, var(--card-accent) 45%, transparent));
+}
+
+.metrics .metric:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--card-accent) 45%, var(--line)) !important;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--card-accent) 10%, transparent) !important;
+}
+
+.metrics .metric:nth-child(4n + 2) { --card-accent: var(--hero-b, #0284c7); }
+.metrics .metric:nth-child(4n + 3) { --card-accent: var(--hero-c, #6366f1); }
+.metrics .metric:nth-child(4n + 4) { --card-accent: #d97706; }
+
+.metrics .metric > span:first-child,
+.metrics .metric > small:first-child {
+  font-size: 12px !important;
+  font-weight: 650 !important;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--muted) !important;
+}
+
+.metrics .metric > strong {
+  font-size: 26px !important;
+  font-weight: 750 !important;
+  letter-spacing: -0.03em !important;
+  line-height: 1.15 !important;
+  color: var(--text);
+}
+
+.metrics .metric .detail {
+  font-size: 12px !important;
+  line-height: 1.4;
+}
+
+.metrics .metric .stock-score-scale {
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  color: var(--muted) !important;
+  margin-left: 2px;
+}
+
+body:not(.light) .metrics .metric {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--card-accent) 7%, var(--panel)), var(--panel) 65%) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.24) !important;
+}
+
+.index-ribbon .index-tile {
+  border-top: 3px solid var(--line) !important;
+  transition: transform 200ms cubic-bezier(.22,1,.36,1), box-shadow 200ms ease, border-color 200ms ease !important;
+}
+
+.index-ribbon .index-tile.is-up {
+  border-top-color: var(--positive) !important;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--positive) 6%, var(--panel)), var(--panel) 60%) !important;
+}
+
+.index-ribbon .index-tile.is-down {
+  border-top-color: var(--negative) !important;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--negative) 6%, var(--panel)), var(--panel) 60%) !important;
+}
+
+.index-ribbon .index-tile.is-flat {
+  border-top-color: #eab308 !important;
+}
+
+.index-ribbon .index-tile[aria-pressed="true"] {
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--hero-a) 22%, transparent) !important;
+}
+
+.index-ribbon .index-tile small.positive,
+.index-ribbon .index-tile small.negative {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.index-ribbon .index-tile small.positive {
+  background: color-mix(in srgb, var(--positive) 13%, transparent);
+}
+
+.index-ribbon .index-tile small.negative {
+  background: color-mix(in srgb, var(--negative) 13%, transparent);
+}
+
+/* 4-Step Workflow Numbered Gradient Circles */
+.research-workflow a {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  border-radius: 10px !important;
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease !important;
+}
+
+.research-workflow a:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--hero-a) 14%, transparent);
+}
+
+.wf-badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(15, 37, 55, 0.16);
+}
+
+.wf-badge.wf-1 { background: linear-gradient(135deg, #0d9488, #14b8a6); }
+.wf-badge.wf-2 { background: linear-gradient(135deg, #0284c7, #38bdf8); }
+.wf-badge.wf-3 { background: linear-gradient(135deg, #7c3aed, #a78bfa); }
+.wf-badge.wf-4 { background: linear-gradient(135deg, #059669, #34d399); }
+
+.wf-copy { min-width: 0; }
+
+/* Discovery CTA Gradient Card */
+.market-discovery-shortcut {
+  padding: 16px 20px !important;
+  border-radius: 14px !important;
+  border: 1px solid color-mix(in srgb, var(--hero-a) 28%, var(--line)) !important;
+  background: linear-gradient(120deg,
+    color-mix(in srgb, var(--hero-a) 13%, var(--panel)),
+    color-mix(in srgb, var(--hero-b) 10%, var(--panel)),
+    color-mix(in srgb, var(--hero-c) 9%, var(--panel))) !important;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--hero-a) 10%, transparent);
+}
+
+/* Primary Buttons Gradient Sheen */
+#search {
+  background: linear-gradient(135deg, #0d9488, #0284c7) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(13, 148, 136, 0.24);
+}
+
+.research-actions .research-primary,
+.market-discovery-shortcut .primary-button,
+#pretrade-form > button:not(.subtle),
+#place-order:not(:disabled),
+#ask-ai,
+#alert-rule-form > button:not(.subtle),
+#stress-form > button:not(.subtle),
+#absorb-form > button:not(.subtle),
+#research-verify-run {
+  background: linear-gradient(135deg, var(--hero-a), var(--hero-b)) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--hero-a) 26%, transparent);
+}
+
+#search:hover,
+.research-actions .research-primary:hover,
+.market-discovery-shortcut .primary-button:hover,
+#pretrade-form > button:not(.subtle):hover,
+#place-order:not(:disabled):hover,
+#ask-ai:hover,
+#alert-rule-form > button:not(.subtle):hover,
+#stress-form > button:not(.subtle):hover,
+#absorb-form > button:not(.subtle):hover,
+#research-verify-run:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--hero-a) 36%, transparent);
+}
+
+/* Illustrated Empty States */
+.empty:not(#signal-explanation) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px 14px !important;
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 25%, color-mix(in srgb, var(--hero-a) 7%, transparent), var(--panel2) 78%);
+  border: 1px dashed color-mix(in srgb, var(--hero-a) 28%, var(--line));
+}
+
+.x10-empty-art {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--hero-a) 18%, var(--panel)), color-mix(in srgb, var(--hero-b) 16%, var(--panel)));
+  border: 1px solid color-mix(in srgb, var(--hero-a) 28%, var(--line));
+}
+
+/* ==========================================================================
+   6. KINETIC SVG MOTION KEYFRAMES
+   ========================================================================== */
+.x10-svg-draw {
+  stroke-dasharray: 420;
+  stroke-dashoffset: 420;
+  animation: x10-draw-path 1.4s cubic-bezier(.22,1,.36,1) forwards;
+}
+
+.x10-svg-float {
+  animation: x10-float-y 4.2s ease-in-out infinite;
+}
+
+.x10-svg-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: x10-pulse-dot 2.4s ease-in-out infinite;
+}
+
+.x10-svg-sonar {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: x10-sonar 2.4s ease-out infinite;
+}
+
+.x10-svg-bar {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: x10-bar-breathe 3.2s ease-in-out infinite;
+}
+
+@keyframes x10-draw-path {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes x10-float-y {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes x10-pulse-dot {
+  0%, 100% { transform: scale(1); opacity: 0.95; }
+  50% { transform: scale(1.32); opacity: 0.55; }
+}
+
+@keyframes x10-sonar {
+  0% { transform: scale(0.75); opacity: 0.75; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+
+@keyframes x10-bar-breathe {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.78); }
+}
+
+@keyframes x10-orb-drift {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-28px, 14px) scale(1.12); }
+}
+
+@keyframes x10-beacon-ping {
+  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+  70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+@media (max-width: 1040px) {
+  .x10-hero-art { width: 150px; height: 60px; }
+}
+
+@media (max-width: 760px) {
+  .x10-hero-art { display: none !important; }
+  .heading { padding: 12px 14px !important; }
+  .heading h1#page-title { font-size: 22px !important; }
+  .x10-ticker-tape { height: 29px; }
+}
+
+body.x10-motion-off .x10-tape-track,
+body.x10-motion-off .x10-tape-live i,
+body.x10-motion-off .heading:before,
+body.x10-motion-off .connection::before,
+body.x10-motion-off .x10-svg-draw,
+body.x10-motion-off .x10-svg-float,
+body.x10-motion-off .x10-svg-pulse,
+body.x10-motion-off .x10-svg-sonar,
+body.x10-motion-off .x10-svg-bar,
+body.x10-motion-off .po-pin-halo,
+body.x10-motion-off .po-term-polyline,
+body.x10-motion-off .po-vol-badge,
+body.x10-motion-off .x10-bar-anim {
+  animation: none !important;
+  stroke-dashoffset: 0 !important;
+}

@@ -1,0 +1,22 @@
+__AZURE_DOMAIN__ {
+    encode gzip zstd
+
+    header {
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+        -Server
+    }
+
+    @ws {
+        path /events*
+    }
+    reverse_proxy @ws 127.0.0.1:8871
+
+    reverse_proxy 127.0.0.1:8870 {
+        header_up Host {host}
+        header_up X-Forwarded-Proto https
+        header_up X-Real-IP {remote_host}
+    }
+}
