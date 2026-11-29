@@ -47,6 +47,7 @@ class MaintenanceTests(unittest.TestCase):
             script=script.replace('-m x10web.ssi_pipeline','fixture_pipeline.py')
             python_exe=str(Path(sys.executable)).replace("'", "''")
             script=script.replace("$pythonExe = Join-Path $HOME '.venv/Scripts/python.exe'",f"$pythonExe = '{python_exe}'")
+            script=script.replace("$plain = [Net.NetworkCredential]::new('', (ConvertTo-SecureString $record.($mapping[0]))).Password","$plain = 'synthetic'")
             (root/'run-ssi-pipeline.ps1').write_text(script,encoding='utf-8-sig')
             (root/'fixture_pipeline.py').write_text("import sys,pathlib\np=pathlib.Path(sys.argv[sys.argv.index('--analysis-dir')+1]);(p/'generation.txt').write_text('new')\n")
             (root/'validate_analysis_data.py').write_text('import sys\nsys.exit('+('0' if valid else '7')+')\n')
@@ -61,7 +62,7 @@ class MaintenanceTests(unittest.TestCase):
             if resume:
                 script_path=str(root/'web_platform.py').replace("'","''")
                 process_fixture="@([pscustomobject]@{Name='python.exe';ProcessId=999999;CommandLine='"+script_path+" --ssi --port 19170 --ws-port 19171'})"
-            command="function Get-CimInstance { "+process_fixture+" }; function ConvertTo-SecureString { param($Value) Microsoft.PowerShell.Security\\ConvertTo-SecureString -String synthetic -AsPlainText -Force }; & '"+quoted+"'"
+            command="function Get-CimInstance { "+process_fixture+" }; & '"+quoted+"'"
             result=subprocess.run(['powershell.exe','-NoProfile','-Command',command],capture_output=True,timeout=35)
             self.assertEqual(result.returncode==0,valid,result.stderr.decode(errors='replace'))
             self.assertEqual((active/'generation.txt').read_text(),'new' if valid else 'old')
