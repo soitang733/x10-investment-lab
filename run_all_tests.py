@@ -33,14 +33,26 @@ def main(argv: list[str] | None = None) -> int:
     if local_ssi.is_dir():
         existing = child_env.get("PYTHONPATH", "")
         child_env["PYTHONPATH"] = str(local_ssi) + (os.pathsep + existing if existing else "")
+    # GitHub's Windows host can emit one console Ctrl+C while a child process is
+    # being replaced.  Retry only there; an interactive local Ctrl+C must still
+    # stop immediately.
+    interrupt_retries = 1 if os.environ.get("GITHUB_ACTIONS", "").lower() == "true" else 0
     for index, module in enumerate(found, 1):
         print(f"\n=== [{index}/{len(found)}] {module} ===", flush=True)
-        completed = subprocess.run(
-            [sys.executable, "-m", "unittest", module, *verbosity],
-            cwd=ROOT,
-            env=child_env,
-            check=False,
-        )
+        while True:
+            try:
+                completed = subprocess.run(
+                    [sys.executable, "-m", "unittest", module, *verbosity],
+                    cwd=ROOT,
+                    env=child_env,
+                    check=False,
+                )
+                break
+            except KeyboardInterrupt:
+                if interrupt_retries <= 0:
+                    raise
+                interrupt_retries -= 1
+                print(f"CI_CONSOLE_INTERRUPT_RETRY: {module}", file=sys.stderr, flush=True)
         if completed.returncode != 0:
             print(f"TEST_MODULE_FAILED: {module}", file=sys.stderr)
             return completed.returncode
