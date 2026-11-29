@@ -34,7 +34,9 @@ class SubmissionTests(unittest.TestCase):
 @unittest.skipUnless(shutil.which('powershell.exe'),'Windows PowerShell required')
 class MaintenanceTests(unittest.TestCase):
     def run_fixture(self,valid,resume=False):
-        with tempfile.TemporaryDirectory(dir=ROOT/'handoff') as directory:
+        handoff_root = ROOT / 'handoff'
+        handoff_root.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=handoff_root) as directory:
             root=Path(directory)
             run=root/'.local-run';run.mkdir()
             (run/'ssi-user-encrypted.json').write_text(json.dumps({'provider':'SSI_FASTCONNECT_DATA','consumerId':'synthetic','consumerSecret':'synthetic'}))

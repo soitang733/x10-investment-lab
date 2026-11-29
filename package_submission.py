@@ -10,9 +10,15 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_OUT = ROOT / "submission_dist" / "X10_FinTech_Submission.zip"
-ALLOWED_DIRS = {'web', 'x10web', 'docs', 'data_sample', 'report', 'deploy', 'api', 'supabase'}
+ALLOWED_DIRS = {
+    'web', 'x10web', 'docs', 'data_sample', 'report', 'deploy', 'api',
+    'supabase', 'supabase_bundle', 'tests',
+}
 ALLOWED_ROOT_FILES = set('''
 .env.example .gitignore .vercelignore vercel.json README.md README_LOCAL.md RUN_X10_LOCAL.md BAN-GIAO-WEB.md DEPLOY_AZURE_VERCEL.md
+package.json dashboard.html webapp.html WEBAPP_LOCAL.md
+BOT_DATA_OPERATIONS.md BOT_GEMINI_FLOW.md CLOUD_DEPLOYMENT.md DATA_SYNC_POLICY.md
+OPTIMIZATION_RESEARCH.md REFERENCE_REVIEW.md
 requirements.txt requirements-web.txt requirements-ssi.txt strategy_config.json
 app_security.py backtest_engine.py daily_data_pipeline.py dnse_financial_snapshot.py
 dnse_session_candle.py market_quotes.py model_portfolio.py paper_trading.py
@@ -25,6 +31,10 @@ recover_pipeline_state.py robust_optimizer.py strategy_ablation.py telegram_bot.
 validate_news_ai.py
 package_submission.py chart_tools.js configure-ai.ps1 configure-ssi.ps1
 start-x10.ps1 stop-x10.ps1 run-ssi-pipeline.ps1 install_ssi_daily_task.ps1
+deploy_check.ps1 install_api_task.ps1 install_bootstrap_task.ps1
+install_daily_task.ps1 install_telegram_task.ps1 prepare_cloud_deploy.ps1
+probe-ssi.ps1 refresh_analysis_data.ps1 run_bootstrap.ps1
+run_daily_pipeline.ps1 run_stock_api.ps1 run_telegram_bot.ps1
 START-DEMO.cmd MO-X10.cmd brand-x10.png app-icon.svg manifest.webmanifest
 '''.split())
 
@@ -50,6 +60,8 @@ FORBIDDEN_PATTERNS = (
 def is_excluded(rel_posix: str) -> bool:
     parts = rel_posix.split("/")
     if rel_posix.startswith("supabase/") and not rel_posix.startswith("supabase/migrations/"):
+        return True
+    if rel_posix.startswith("supabase_bundle/data/") or rel_posix == "supabase_bundle/manifest.json":
         return True
     if len(parts) == 1:
         if parts[0] not in ALLOWED_ROOT_FILES and not re.fullmatch(r'test_[a-z0-9_]+\.(py|js)', parts[0]):

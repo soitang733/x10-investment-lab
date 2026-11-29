@@ -1,0 +1,6 @@
+{
+  "name": "x10-local-web-platform",
+  "private": true,
+  "type": "commonjs",
+  "description": "Local browser assets and original CommonJS chart checks; no Node service dependencies"
+}
