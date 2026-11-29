@@ -11,6 +11,11 @@ import stock_local_store
 import stock_report
 import telegram_bot
 
+requires_local_data = unittest.skipUnless(
+    stock_local_store.MAIN_DB.is_file() and stock_local_store.SIGNALS_DB.is_file(),
+    "requires private operational analysis_data",
+)
+
 
 class BotResilienceTests(unittest.TestCase):
     def test_public_access_accepts_a_new_private_chat(self):
@@ -50,6 +55,7 @@ class BotResilienceTests(unittest.TestCase):
         self.assertIn("[2]", links)
         self.assertNotIn("[1]", links)
 
+    @requires_local_data
     def test_read_only_fallback_and_circuit_breaker(self):
         with patch.object(telegram_bot, "API_RETRY_AFTER", 0.0), \
              patch.object(telegram_bot.requests, "get", side_effect=requests.ConnectionError("offline")) as get:
@@ -59,10 +65,12 @@ class BotResilienceTests(unittest.TestCase):
         self.assertEqual(second["data"]["ticker"], "VNINDEX")
         get.assert_called_once()
 
+    @requires_local_data
     def test_missing_symbol_is_explicit(self):
         with self.assertRaises(LookupError):
             stock_local_store.get("/v1/signal", {"ticker": "ZZZZZZZZZZ"})
 
+    @requires_local_data
     def test_local_store_health_and_rankings_match_api_contract(self):
         health = stock_local_store.get("/health")
         self.assertIn("pipeline_ok", health)
@@ -83,6 +91,7 @@ class BotResilienceTests(unittest.TestCase):
         self.assertEqual(result["data"]["ticker"], "HHP")
         get.assert_called_once()
 
+    @requires_local_data
     def test_full_report_works_without_api_or_ai(self):
         with patch.object(telegram_bot, "API_RETRY_AFTER", float("inf")), \
              patch.object(stock_report, "latest_trade", side_effect=RuntimeError("offline")), \
@@ -93,6 +102,7 @@ class BotResilienceTests(unittest.TestCase):
         self.assertNotIn("Gemini", report)
         self.assertLess(len(report), 3900)
 
+    @requires_local_data
     def test_legacy_company_command_does_not_repeat_news_context(self):
         with patch.object(telegram_bot, "API_RETRY_AFTER", float("inf")), \
              patch.object(telegram_bot, "news_section", return_value="\n<b>Tin doanh nghiệp, ngành & vĩ mô</b>\nAI tạm lỗi"):

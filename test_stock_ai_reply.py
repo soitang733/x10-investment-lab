@@ -16,6 +16,11 @@ import stock_local_store
 import stock_report
 import telegram_bot
 
+requires_local_data = unittest.skipUnless(
+    stock_local_store.MAIN_DB.is_file() and stock_local_store.SIGNALS_DB.is_file(),
+    "requires private operational analysis_data",
+)
+
 
 class StockAiReplyTests(unittest.TestCase):
     def test_stale_trade_not_called_realtime(self):
@@ -119,6 +124,7 @@ class StockAiReplyTests(unittest.TestCase):
         prompt = generate.call_args.args[0]
         self.assertIn("không bịa độ rộng thị trường", prompt)
 
+    @requires_local_data
     def test_vpi_pe_question_uses_calculation_when_ai_is_unavailable(self):
         context = stock_report.load_context("VPI", stock_local_store.get, include_trade=False)
         valuation = stock_report.analysis_context(context)["display_valuation_not_used_in_signal"]

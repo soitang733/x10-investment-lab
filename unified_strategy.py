@@ -87,7 +87,7 @@ def historical_fa_panel(
         rejected = part["hard_reject_reason"].fillna("").astype(str).ne("")
         part["fa_eligible"] = ~rejected
         part.loc[rejected, "effective_fa"] = 0.0
-        part["effective_date"] = pd.Timestamp(cutoff) + pd.Timedelta(days=reporting_lag_days)
+        part["effective_date"] = pd.Timestamp(cutoff) + pd.Timedelta(days=int(reporting_lag_days))
         snapshots.append(part)
     if not snapshots:
         return pd.DataFrame(columns=["ticker", "effective_date", "effective_fa", "fa_eligible"])

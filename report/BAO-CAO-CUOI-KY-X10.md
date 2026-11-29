@@ -109,7 +109,7 @@ Giao diện gồm **11 màn hình** hoạt động liên thông qua `#overview`,
 - **Cách diễn giải:** 2025 và 2026 đã được quan sát trong quá trình nghiên cứu nên không được gọi là tập ngoài mẫu hoàn toàn chưa từng nhìn thấy. Kết quả chứng minh quy trình mô phỏng và giới hạn rủi ro, không chứng minh khả năng sinh lời ổn định.
 
 ### 7.2. Kiểm thử phần mềm tự động & Trình duyệt
-- **Python `unittest`:** Kiểm thử đầy đủ SSI V3 normalization, phân loại VN30/VN100/chặn TPCP, reconnect 4 trạng thái, bảo mật mật khẩu/CSRF/Origin, đồng hồ kênh/UTC+7, chống double-spend ticket, VaR/CVaR, Z-score bất thường, fallback nến tăng dần, `backtest-equity`, `foreign-history`, và quy tắc cảnh báo mở rộng.
+- **Python `unittest`:** Discovery tự động toàn bộ 273 test trong workspace vận hành và đạt 273/273. Trên clone công khai, các test phụ thuộc trực tiếp `analysis_data` riêng tư được skip có lý do; phần tương đương dùng fixture/frozen report vẫn chạy. Phạm vi gồm SSI V3 normalization, VN30/VN100/chặn TPCP, reconnect, mật khẩu/CSRF/Origin, UTC+7, chống double-spend, VaR/CVaR, Z-score, bot, pipeline, Open API và deploy.
 - **JavaScript:** `test_vi.js` (tính ổn định bản dịch lặp, ẩn ticket riêng tư) và `test_chart_tools.js`.
 - **Trình duyệt thật (Edge Headless, desktop & mobile 390px, sáng/tối):** Kiểm tra không có lỗi JavaScript/HTTP 5xx, không tràn ngang ở 390px, đối chiếu công thức `#method` sai số ≤ `1e-8`, và kiểm chứng đóng gói nộp bài (`0` khóa bí mật).
 - **Tái lập và truy vết:** `reproduce.ps1` dựng fixture cố định, đối chiếu SHA-256 và chạy toàn bộ test phát hành. Pipeline EOD tạo `run_manifest.json` với hash artifact, số dòng và kết quả validation; endpoint `/v1/web/data-quality` cho phép đối chiếu trạng thái trên bản chạy.

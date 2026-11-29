@@ -4,10 +4,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import sys
 from typing import Any
 from urllib.error import HTTPError, URLError
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
 from urllib.request import Request, urlopen
 
 
@@ -21,6 +20,16 @@ DEFAULT_CHECKS = (
 
 
 def check_deployment(base_url: str, *, timeout: float = 12.0) -> dict[str, Any]:
+    parsed_base = urlparse(base_url)
+    if (
+        parsed_base.scheme not in {"http", "https"}
+        or not parsed_base.netloc
+        or parsed_base.username
+        or parsed_base.password
+        or parsed_base.query
+        or parsed_base.fragment
+    ):
+        raise ValueError("base_url phải là URL HTTP(S) không chứa thông tin đăng nhập")
     base = base_url.rstrip("/") + "/"
     results: list[dict[str, Any]] = []
     for path, expected in DEFAULT_CHECKS:
@@ -35,13 +44,29 @@ def check_deployment(base_url: str, *, timeout: float = 12.0) -> dict[str, Any]:
                 if response.status != 200:
                     item["reason"] = f"HTTP {response.status}"
                 elif expected == "json":
+                    if "application/json" not in content_type:
+                        raise ValueError(f"Expected JSON content type, received {content_type or 'unknown'}")
                     payload = json.loads(body.decode("utf-8"))
                     if not isinstance(payload, dict):
                         raise ValueError("JSON root is not an object")
-                    item["status"] = "PASS"
-                    item["content_type"] = content_type
+                    data = payload.get("data")
+                    if not isinstance(data, dict):
+                        raise ValueError("JSON response is missing a data object")
+                    if path in {"/health", "/v1/web/status"} and data.get("server") != "ready":
+                        raise ValueError("Web server did not report ready")
+                    if path == "/v1/web/data-quality":
+                        integrity = data.get("artifact_integrity") or {}
+                        if data.get("status") != "OK" or integrity.get("snapshot_matches") is not True:
+                            raise ValueError("Data quality or artifact snapshot is not OK")
+                    if path == "/v1/open/health" and (
+                        data.get("status") != "ok" or data.get("mode") != "PURE_X10_EOD_ANALYTICS"
+                    ):
+                        raise ValueError("Open API health is degraded or has an unexpected mode")
+                    item["status"], item["content_type"] = "PASS", content_type
                 elif b"<html" not in body.lower() and b"<!doctype html" not in body.lower():
                     item["reason"] = "Response is not an HTML document"
+                elif b"x10" not in body.lower():
+                    item["reason"] = "HTML document does not identify X10"
                 else:
                     item["status"] = "PASS"
                     item["content_type"] = content_type

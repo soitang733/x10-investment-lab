@@ -13,8 +13,14 @@ class _Handler(BaseHTTPRequestHandler):
         if self.path == "/":
             body = b"<!doctype html><html><body>X10</body></html>"
             content_type = "text/html"
+        elif self.path == "/v1/web/data-quality":
+            body = json.dumps({"data": {"status": "OK", "artifact_integrity": {"snapshot_matches": True}}}).encode()
+            content_type = "application/json"
+        elif self.path == "/v1/open/health":
+            body = json.dumps({"data": {"status": "ok", "mode": "PURE_X10_EOD_ANALYTICS"}}).encode()
+            content_type = "application/json"
         else:
-            body = json.dumps({"data": {"status": "OK"}}).encode()
+            body = json.dumps({"data": {"server": "ready"}}).encode()
             content_type = "application/json"
         self.send_response(200)
         self.send_header("Content-Type", content_type)
@@ -39,6 +45,10 @@ class ProductionSmokeTests(unittest.TestCase):
             server.shutdown()
             server.server_close()
             thread.join(2)
+
+    def test_rejects_non_http_urls(self):
+        with self.assertRaisesRegex(ValueError, "HTTP"):
+            check_deployment("file:///etc/passwd")
 
 
 if __name__ == "__main__":

@@ -110,8 +110,8 @@ python -m pip install -r requirements-test.txt
 # 1. Dựng lại fixture và kiểm tra digest chuẩn
 python reproduce.py
 
-# 2. Bộ kiểm thử Python cốt lõi (HTTP/WS, bảo mật, Open API, Google Auth, iBoard Poller, Evidence/Session, Deploy)
-python -m unittest test_evidence_and_session test_account_google test_deploy_ready test_iboard_poller test_open_api test_web_platform test_ssi_v3 test_ssi_catalog test_ssi_pipeline test_discovery test_market_status test_ai_bridge test_app_security test_paper_trading test_foreign_intel test_liquidity_intel test_alert_rules test_data_lineage test_production_smoke -v
+# 2. Toàn bộ kiểm thử Python được discovery tự động
+python -m unittest discover -p 'test_*.py' -v
 
 # 3. Kiểm thử JavaScript (hội tụ Việt hóa, biểu đồ, công thức so sánh)
 node test_vi.js

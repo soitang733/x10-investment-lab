@@ -22,7 +22,7 @@ Kết quả đạt phải kết thúc bằng `X10_REPRODUCIBILITY_PASS`. Script 
 4. Chạy `strategy_engine` thông qua adapter DEMO và chạy `backtest_engine` phiên bản `next-close-realistic-v3`.
 5. Chuẩn hóa số lượng dòng, phân bố tín hiệu, chỉ số backtest và giả định khớp lệnh thành JSON.
 6. So SHA-256 với `repro_expected.json`.
-7. Chạy test Python phát hành và bốn test JavaScript.
+7. Discovery và chạy toàn bộ test Python trong repository, sau đó chạy bốn test JavaScript. Các test cần `analysis_data` vận hành riêng tư được đánh dấu skip rõ ràng trên clone công khai; chúng vẫn chạy trong workspace vận hành có dữ liệu.
 
 ## Ranh giới bằng chứng
 

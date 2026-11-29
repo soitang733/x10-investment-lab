@@ -78,17 +78,23 @@ def build_manifest(data_dir: Path, *, pipeline_report: dict[str, Any] | None = N
         if not path.is_file():
             continue
         stat = path.stat()
+        digest = _sha256(path)
+        verified_stat = path.stat()
+        if (stat.st_size, stat.st_mtime_ns) != (verified_stat.st_size, verified_stat.st_mtime_ns):
+            raise RuntimeError(f"Artifact changed while hashing: {name}")
         files.append({
             "path": name,
-            "bytes": stat.st_size,
-            "sha256": _sha256(path),
-            "modified_at_utc": datetime.fromtimestamp(stat.st_mtime, timezone.utc).isoformat(timespec="seconds"),
+            "bytes": verified_stat.st_size,
+            "sha256": digest,
+            "mtime_ns": verified_stat.st_mtime_ns,
+            "modified_at_utc": datetime.fromtimestamp(verified_stat.st_mtime, timezone.utc).isoformat(timespec="seconds"),
         })
         if name in TABLES:
             row_counts[name] = _sqlite_counts(path, TABLES[name])
 
     validation = (report.get("steps") or {}).get("validate") or {}
-    status = "OK" if files and (not validation or validation.get("returncode") in (None, 0)) else "REVIEW"
+    validation_passed = validation.get("returncode") == 0
+    status = "OK" if files and validation_passed else "REVIEW"
     return {
         "schema_version": "x10-lineage-1",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -129,16 +135,35 @@ def quality_payload(data_dir: Path, diagnostics: dict[str, Any] | None = None) -
     if not manifest:
         manifest = build_manifest(data_dir)
     diagnostics = diagnostics or {}
-    artifacts = manifest.get("artifacts") or []
+    artifacts = [
+        item for item in (manifest.get("artifacts") or [])
+        if isinstance(item, dict) and str(item.get("path") or "") in ARTIFACTS
+    ]
+    changed: list[str] = []
+    for item in artifacts:
+        name = str(item.get("path") or "")
+        current = data_dir / name
+        try:
+            stat = current.stat()
+            if stat.st_size != int(item.get("bytes", -1)) or stat.st_mtime_ns != int(item.get("mtime_ns", -1)):
+                changed.append(name)
+        except (OSError, TypeError, ValueError):
+            changed.append(name or "UNKNOWN")
+    snapshot_matches = bool(artifacts) and not changed
+    status = manifest.get("status", "REVIEW")
+    if not snapshot_matches:
+        status = "REVIEW"
     return {
-        "status": manifest.get("status", "REVIEW"),
+        "status": status,
         "source": manifest.get("primary_source", "SSI"),
         "latest_market_date": manifest.get("latest_market_date"),
         "generated_at_utc": manifest.get("generated_at_utc"),
         "validation": manifest.get("validation") or {},
         "artifact_integrity": {
             "count": len(artifacts),
-            "all_hashed": bool(artifacts) and all(bool(item.get("sha256")) for item in artifacts),
+            "hashes_recorded": bool(artifacts) and all(bool(item.get("sha256")) for item in artifacts),
+            "snapshot_matches": snapshot_matches,
+            "changed_or_missing": changed,
             "items": artifacts,
         },
         "row_counts": manifest.get("row_counts") or {},

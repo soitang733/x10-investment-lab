@@ -38,12 +38,26 @@ class DataLineageTests(unittest.TestCase):
         self.assertNotIn(str(self.root), json.dumps(manifest))
 
     def test_write_and_quality_payload(self):
-        written = write_manifest(self.root)
+        report = {"steps": {"validate": {"returncode": 0}}}
+        written = write_manifest(self.root, pipeline_report=report)
         self.assertTrue((self.root / "run_manifest.json").exists())
         payload = quality_payload(self.root, {"data_quality": [{"metric": "coverage"}]})
         self.assertEqual(payload["artifact_integrity"]["count"], len(written["artifacts"]))
-        self.assertTrue(payload["artifact_integrity"]["all_hashed"])
+        self.assertTrue(payload["artifact_integrity"]["hashes_recorded"])
+        self.assertTrue(payload["artifact_integrity"]["snapshot_matches"])
+        self.assertEqual(payload["status"], "OK")
         self.assertEqual(payload["data_quality"][0]["metric"], "coverage")
+
+        (self.root / "pipeline_state.json").write_text('{"primary_source":"SSI","changed":true}', encoding="utf-8")
+        changed = quality_payload(self.root)
+        self.assertEqual(changed["status"], "REVIEW")
+        self.assertFalse(changed["artifact_integrity"]["snapshot_matches"])
+        self.assertIn("pipeline_state.json", changed["artifact_integrity"]["changed_or_missing"])
+
+    def test_missing_validation_never_reports_ok(self):
+        manifest = build_manifest(self.root, pipeline_report={})
+        self.assertEqual(manifest["status"], "REVIEW")
+        self.assertEqual(manifest["validation"]["status"], "NOT_RECORDED")
 
 
 if __name__ == "__main__":
