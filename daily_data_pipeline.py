@@ -220,6 +220,39 @@ def apply_lineage(incoming: pd.DataFrame, existing: pd.DataFrame, fetched_at: st
     return scraper.ensure_columns(new, scraper.TA_COLUMNS)
 
 
+def _process_is_alive(pid: int) -> bool:
+    """Check a PID without using ``os.kill(pid, 0)`` on Windows.
+
+    Windows interprets console signals differently and a zero signal can affect
+    the caller's console process group. Querying the process handle is read-only.
+    """
+    if os.name == "nt":
+        import ctypes
+
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel32.OpenProcess.argtypes = [ctypes.c_ulong, ctypes.c_int, ctypes.c_ulong]
+        kernel32.OpenProcess.restype = ctypes.c_void_p
+        kernel32.GetExitCodeProcess.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_ulong)]
+        kernel32.GetExitCodeProcess.restype = ctypes.c_int
+        kernel32.CloseHandle.argtypes = [ctypes.c_void_p]
+        kernel32.CloseHandle.restype = ctypes.c_int
+        handle = kernel32.OpenProcess(0x1000, False, int(pid))  # PROCESS_QUERY_LIMITED_INFORMATION
+        if not handle:
+            return False
+        try:
+            exit_code = ctypes.c_ulong()
+            return bool(kernel32.GetExitCodeProcess(handle, ctypes.byref(exit_code))) and exit_code.value == 259
+        finally:
+            kernel32.CloseHandle(handle)
+    try:
+        os.kill(int(pid), 0)
+        return True
+    except PermissionError:
+        return True
+    except OSError:
+        return False
+
+
 @contextmanager
 def pipeline_lock(lock_path: Path, stale_hours: int = 8) -> Iterator[None]:
     lock_path.parent.mkdir(parents=True, exist_ok=True)
@@ -228,13 +261,7 @@ def pipeline_lock(lock_path: Path, stale_hours: int = 8) -> Iterator[None]:
         lock_text = lock_path.read_text(encoding="utf-8", errors="ignore")
         match = re.search(r"\bpid=(\d+)\b", lock_text)
         pid = int(match.group(1)) if match else None
-        process_alive = False
-        if pid:
-            try:
-                os.kill(pid, 0)
-                process_alive = True
-            except OSError:
-                process_alive = False
+        process_alive = _process_is_alive(pid) if pid else False
         # A live process owns the lock regardless of age. A legacy lock without a
         # PID remains protected until its stale timeout. Dead-PID locks are removed.
         if process_alive or (pid is None and age < stale_hours * 3600):
