@@ -34,7 +34,7 @@ if (-not $SkipInstall) {
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 if (-not $SkipTests) {
-    & $Python -m unittest discover -p 'test_*.py' -v
+    & $Python (Join-Path $ProjectDir 'run_all_tests.py')
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     foreach ($Test in @('test_vi.js', 'test_chart_tools.js', 'test_workspace_math.js', 'test_stock_workspace.js')) {
         & node (Join-Path $ProjectDir $Test)

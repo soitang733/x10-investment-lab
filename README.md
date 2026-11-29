@@ -110,8 +110,8 @@ python -m pip install -r requirements-test.txt
 # 1. Dựng lại fixture và kiểm tra digest chuẩn
 python reproduce.py
 
-# 2. Toàn bộ kiểm thử Python được discovery tự động
-python -m unittest discover -p 'test_*.py' -v
+# 2. Tự tìm và chạy toàn bộ test Python; mỗi module được cô lập process
+python run_all_tests.py
 
 # 3. Kiểm thử JavaScript (hội tụ Việt hóa, biểu đồ, công thức so sánh)
 node test_vi.js
