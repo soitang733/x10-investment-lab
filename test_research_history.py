@@ -35,6 +35,21 @@ class ResearchHistoryTests(unittest.TestCase):
         self.assertEqual(row['sources'],[sources[0]])
         self.assertEqual(row['answer'],'Có thông tin [4].')
 
+    def test_migrates_legacy_history_and_preserves_new_grounding(self):
+        with self.store.db() as db:
+            db.execute("""CREATE TABLE research_history(
+                id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL,
+                ticker TEXT NOT NULL, question TEXT NOT NULL, answer TEXT NOT NULL,
+                sources TEXT NOT NULL, created_at TEXT NOT NULL)""")
+            db.execute("INSERT INTO research_history VALUES (1,1,'FPT','Câu cũ','Trả lời cũ','[]','2026-11-27')")
+        grounding = {'signal_date': '2026-11-27', 'price_date': '2026-11-30',
+                     'live_as_of': '2026-11-30T14:45:00+07:00'}
+        history.save_result(self.store, 1, 'FPT', 'Câu mới', 'Trả lời mới', [], grounding=grounding)
+        new, old = history.list_history(Store(self.store.path), 1)
+        self.assertEqual(new['grounding'], grounding)
+        self.assertEqual(old['answer'], 'Trả lời cũ')
+        self.assertIsNone(old['grounding'])
+
     def test_retention_and_limit_do_not_touch_other_accounts(self):
         self.save(2)
         for i in range(53):self.save(question=f'Câu {i}')

@@ -330,6 +330,8 @@ class HttpIntegrationTests(unittest.TestCase):
         self.assertEqual(result['data']['grounding']['context_engine'],'X10 Investment Lab')
         self.assertEqual(result['data']['grounding']['ai_role'],'INTERPRET_ONLY')
         self.assertIn('không thể thay đổi',result['data']['grounding']['statement'])
+        saved = self.req('/v1/web/research-history', cookie=cookie)[1]['data'][0]
+        self.assertEqual(saved['grounding'], result['data']['grounding'])
         self.assertEqual(recorded[0][0]['signal_from_rule_engine']['ticker'],'FPT')
         self.assertEqual(self.req('/v1/ai-analysis',{'ticker':'FPT','question':'Explain rules'},**opts)[0],503)
 

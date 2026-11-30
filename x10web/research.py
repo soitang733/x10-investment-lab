@@ -73,8 +73,19 @@ def _condition(value):
 def _ma_line(label, close, average):
     avg = _finite(average)
     price = _finite(close)
-    relation = "Chưa đủ dữ liệu" if avg is None or price is None else ("Giá trên" if price >= avg else "Giá dưới")
+    if avg is None or price is None:
+        relation = "Chưa đủ dữ liệu"
+    else:
+        relation = "Giá trên" if price > avg else "Giá dưới" if price < avg else "Giá bằng"
     return f"- {label}: {_number(avg, 0, ' đồng/cp')} · {relation} {label}"
+
+
+def _technical_data_ready(signal):
+    status = str(signal.get("ta_status") or "").upper()
+    if status:
+        return status == "READY"
+    # Older snapshots may omit the status column.
+    return not signal.get("missing_data_reason") and _finite(signal.get("ta_score")) is not None
 
 
 def _stock_evidence_block(context):
@@ -84,8 +95,22 @@ def _stock_evidence_block(context):
     if not ticker:
         return ""
     price = context.get("latest_daily_price") or {}
-    close = signal.get("close") if signal.get("close") is not None else price.get("close")
-    volume = price.get("volume") if price.get("volume") is not None else signal.get("volume")
+    signal_day = str(signal.get("signal_date") or "")[:10]
+    price_day = str(price.get("date") or "")[:10]
+    close = signal.get("close")
+    ta_ready = _technical_data_ready(signal)
+    ta_score = signal.get("ta_score") if ta_ready else None
+    unified_score = signal.get("unified_score") if ta_ready else None
+    relative_return = _finite(signal.get("rs_6m"))
+    relative_points = relative_return * 100 if relative_return is not None else None
+
+    def ta_check(key):
+        return _condition(signal.get(key) if ta_ready else None)
+
+    market_state = {
+        "Đạt": "Cho phép đánh giá đầu vào",
+        "Chưa đạt": "Phòng thủ, chưa cho phép đầu vào mới",
+    }.get(_condition(signal.get("market_bull")), "Chưa đủ dữ liệu")
     action_labels = {
         "BUY": "Đạt bộ lọc đầu vào",
         "WATCH": "Theo dõi",
@@ -94,15 +119,17 @@ def _stock_evidence_block(context):
         "DATA_REVIEW": "Cần kiểm tra dữ liệu",
     }
     action = str(signal.get("final_action") or "DATA_REVIEW").upper()
-    rank = _finite(signal.get("unified_rank"))
+    rank = _finite(signal.get("unified_rank")) if ta_ready else None
     rank_text = "Chưa xếp hạng" if rank is None else f"Hạng {int(rank)}"
     lines = [
         "KẾT QUẢ ĐỊNH LƯỢNG X10",
         f"- {ticker} · {signal.get('company_name') or 'Chưa có tên doanh nghiệp'} · {signal.get('exchange') or 'Chưa rõ sàn'} · {signal.get('industry') or 'Chưa phân ngành'}",
-        f"- Phiên tín hiệu: {signal.get('signal_date') or price.get('date') or 'Chưa có dữ liệu'}",
-        f"- Đóng cửa: {_number(close, 0, ' đồng/cp')} · Cao/Thấp: {_number(price.get('high'), 0)} / {_number(price.get('low'), 0)} đồng",
-        f"- Khối lượng: {_number(volume, 0, ' cp')} · So với trung bình 20 phiên: {_number(signal.get('volume_ratio'), 2, ' lần')}",
-        f"- Hiệu suất 3/6/12 tháng: {_percent(signal.get('return_3m'))} · {_percent(signal.get('return_6m'))} · {_percent(signal.get('return_12m'))}",
+        f"- Phiên tín hiệu: {signal_day or 'Chưa có dữ liệu'}",
+        f"- Phiên giá đóng cửa gần nhất: {price_day or 'Chưa có dữ liệu'}",
+        f"- Đóng cửa: {_number(price.get('close'), 0, ' đồng/cp')} · Cao: {_number(price.get('high'), 0, ' đồng/cp')} · Thấp: {_number(price.get('low'), 0, ' đồng/cp')}",
+        f"- Khối lượng phiên giá: {_number(price.get('volume'), 0, ' cp')}",
+        f"- Theo phiên tín hiệu: Giá dùng cho TA {_number(close, 0, ' đồng/cp')} · Khối lượng/TB20: {_number(signal.get('volume_ratio'), 2, ' lần')}",
+        f"- Hiệu suất 3/6/12 tháng theo phiên tín hiệu: {_percent(signal.get('return_3m'))} · {_percent(signal.get('return_6m'))} · {_percent(signal.get('return_12m'))}",
         "",
         "SỨC KHỎE DOANH NGHIỆP (FA)",
         f"- Điểm FA: {_number(signal.get('fa_score'), 1, '/100')} · Độ phủ dữ liệu: {_percent(signal.get('fa_coverage'))}",
@@ -112,17 +139,17 @@ def _stock_evidence_block(context):
         f"- P/E: {_number(signal.get('pe'), 2, ' lần')} · P/B: {_number(signal.get('pb'), 2, ' lần')} · Nợ/VCSH: {_number(signal.get('debt_equity'), 2, ' lần')}",
         "",
         "XU HƯỚNG VÀ DÒNG TIỀN (TA)",
-        f"- Điểm TA: {_number(signal.get('ta_score'), 1, '/100')} · Xu hướng: {_condition(signal.get('trend_pass'))} · Động lượng: {_condition(signal.get('momentum_pass'))}",
+        f"- Điểm TA: {_number(ta_score, 1, '/100')} · Xu hướng: {ta_check('trend_pass')} · Động lượng: {ta_check('momentum_pass')}",
         _ma_line("MA20", close, signal.get("ma20")),
         _ma_line("MA50", close, signal.get("ma50")),
         _ma_line("MA100", close, signal.get("ma100")),
         _ma_line("MA200", close, signal.get("ma200")),
-        f"- Sức mạnh tương đối 6 tháng với VN-Index: {_percent(signal.get('rs_6m'))} · {_condition(signal.get('rs_pass'))}",
-        f"- Vượt đỉnh 20 phiên: {_condition(signal.get('breakout_pass'))} · Điều kiện khối lượng: {_condition(signal.get('volume_pass'))}",
+        f"- Chênh lệch hiệu suất 6 tháng với VN-Index: {_number(relative_points, 1, ' điểm %')} · {ta_check('rs_pass')}",
+        f"- Vượt đỉnh 20 phiên: {ta_check('breakout_pass')} · Điều kiện khối lượng: {ta_check('volume_pass')}",
         "",
         "TÍN HIỆU MÔ HÌNH X10",
-        f"- Trạng thái: {action_labels.get(action, action)} · Điểm tổng hợp: {_number(signal.get('unified_score'), 1, '/100')} · {rank_text}",
-        f"- Điều kiện thị trường: {'Cho phép đánh giá đầu vào' if signal.get('market_bull') in (True, 1, '1') else 'Phòng thủ, chưa cho phép đầu vào mới'}",
+        f"- Trạng thái: {action_labels.get(action, action)} · Điểm tổng hợp: {_number(unified_score, 1, '/100')} · {rank_text}",
+        f"- Điều kiện thị trường: {market_state}",
         f"- Dữ liệu giá cùng phiên: {_condition(signal.get('price_fresh'))}",
         "- Đây là kết quả của bộ máy X10, không phải khuyến nghị đầu tư cá nhân.",
     ]
@@ -207,6 +234,8 @@ def existing_provider(context, question):
         if is_market else
         "X10 sẽ tự chèn khối số liệu định lượng trước câu trả lời của bạn. Không lặp lại bảng số liệu đó. "
         "Bạn chỉ trả lời theo đúng thứ tự: AI DIỄN GIẢI; MỐC CẦN THEO DÕI; NGUỒN VÀ GIỚI HẠN. "
+        "Giá đóng cửa, cao/thấp và khối lượng từ cùng bản ghi giá. Chỉ so sánh MA với giá của phiên tín hiệu. Khi ngày giá và ngày tín hiệu khác nhau, ghi ngày riêng cho từng mốc. "
+        "Nếu kỹ thuật chưa sẵn sàng, không dùng điểm TA, điểm tổng hợp hoặc các cờ kỹ thuật làm kết luận. Trạng thái thị trường rỗng nghĩa là chưa đủ dữ liệu. "
         "Trong AI DIỄN GIẢI phải đối chiếu rõ FA với TA, nêu tác động của độ phủ dữ liệu, vị trí giá so với các MA, động lượng, sức mạnh tương đối, thanh khoản và điều kiện thị trường; không được chỉ nhận xét chung chung. "
     )
     prompt=("Bạn là Trợ lý AI X10. Bộ máy X10 cung cấp dữ kiện và tín hiệu; bạn CHỈ diễn giải, không tự tính lại điểm, không tạo tín hiệu mới và không thay đổi kết quả X10. "

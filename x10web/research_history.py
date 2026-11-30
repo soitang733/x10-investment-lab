@@ -11,8 +11,16 @@ def prepare(store):
         db.execute('''CREATE TABLE IF NOT EXISTS research_history(
             id INTEGER PRIMARY KEY AUTOINCREMENT,user_id INTEGER NOT NULL,
             ticker TEXT NOT NULL,question TEXT NOT NULL,answer TEXT NOT NULL,
-            sources TEXT NOT NULL,created_at TEXT NOT NULL)''')
+            sources TEXT NOT NULL,created_at TEXT NOT NULL,grounding TEXT)''')
+        if not _has_grounding(db):
+            db.execute("BEGIN IMMEDIATE")
+            if not _has_grounding(db):
+                db.execute("ALTER TABLE research_history ADD COLUMN grounding TEXT")
         db.execute('CREATE INDEX IF NOT EXISTS research_history_user ON research_history(user_id,id DESC)')
+
+
+def _has_grounding(db):
+    return any(column["name"] == "grounding" for column in db.execute("PRAGMA table_info(research_history)"))
 
 
 def safe_sources(sources):
@@ -33,7 +41,7 @@ def safe_sources(sources):
     return result
 
 
-def save_result(store,user_id,ticker,question,answer,sources):
+def save_result(store,user_id,ticker,question,answer,sources,*,grounding=None):
     ticker=symbol(ticker)
     question=str(question).strip();answer=str(answer).strip()
     if not 1<=len(question)<=1000:
@@ -42,8 +50,9 @@ def save_result(store,user_id,ticker,question,answer,sources):
         raise ValueError('Nội dung trả lời không hợp lệ để lưu lịch sử.')
     prepare(store)
     with store.db() as db:
-        entry_id=db.execute('INSERT INTO research_history(user_id,ticker,question,answer,sources,created_at) VALUES(?,?,?,?,?,?)',
-            (user_id,ticker,question,answer,json.dumps(safe_sources(sources),ensure_ascii=False),timestamp())).lastrowid
+        entry_id=db.execute('INSERT INTO research_history(user_id,ticker,question,answer,sources,created_at,grounding) VALUES(?,?,?,?,?,?,?)',
+            (user_id,ticker,question,answer,json.dumps(safe_sources(sources),ensure_ascii=False),timestamp(),
+             json.dumps(grounding,ensure_ascii=False) if grounding is not None else None)).lastrowid
         db.execute('''DELETE FROM research_history WHERE user_id=? AND id NOT IN(
             SELECT id FROM research_history WHERE user_id=? ORDER BY id DESC LIMIT ?)''',(user_id,user_id,MAX_ENTRIES))
         return entry_id
@@ -53,9 +62,10 @@ def list_history(store,user_id,*,limit=20):
     limit=max(1,min(MAX_ENTRIES,int(limit)))
     prepare(store)
     with store.db() as db:
-        rows=db.execute('''SELECT id,ticker,question,answer,sources,created_at FROM research_history
+        rows=db.execute('''SELECT id,ticker,question,answer,sources,created_at,grounding FROM research_history
             WHERE user_id=? ORDER BY id DESC LIMIT ?''',(user_id,limit))
-        return [{**dict(row),'sources':safe_sources(json.loads(row['sources']))} for row in rows]
+        return [{**dict(row),'sources':safe_sources(json.loads(row['sources'])),
+                 'grounding':json.loads(row['grounding']) if row['grounding'] else None} for row in rows]
 
 
 def clear_history(store,user_id):

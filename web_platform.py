@@ -1914,6 +1914,8 @@ class Handler(StockDataHandler):
                 signal_context = context.get("signal_from_rule_engine") or {}
                 market_context = context.get("market_summary") or {}
                 live_context = context.get("live_market_ssi") or {}
+                stock_quote = next(iter(context.get("ssi_market_snapshot") or []), {})
+                price_context = context.get("latest_daily_price") or {}
                 live_times = [
                     str(row.get("as_of"))
                     for row in (live_context.get("indices") or [])
@@ -1924,8 +1926,9 @@ class Handler(StockDataHandler):
                     "context_engine": "X10 Investment Lab",
                     "market_source": "SSI",
                     "ai_role": "INTERPRET_ONLY",
-                    "signal_date": signal_context.get("signal_date") or market_context.get("signal_date") or market_context.get("as_of"),
-                    "live_as_of": max(live_times, default=None),
+                    "signal_date": signal_context.get("signal_date") or market_context.get("signal_date"),
+                    "price_date": str(price_context.get("date") or market_context.get("date") or market_context.get("as_of") or "")[:10] or None,
+                    "live_as_of": stock_quote.get("price_as_of") or max(live_times, default=None),
                     "statement": "Dữ kiện và tín hiệu do X10 cung cấp; Gemini chỉ diễn giải và không thể thay đổi kết quả X10.",
                 }
                 from stock_ai_reply import AIServiceError
@@ -1944,7 +1947,9 @@ class Handler(StockDataHandler):
                 except requests.RequestException:
                     return self.send_json({'error':'Chưa kết nối được dịch vụ AI. Hãy thử lại sau.',
                                            'status':'AI_PROVIDER_UNAVAILABLE'},502)
-                history_id = research_history.save_result(self.store, identity.user_id, ticker, question, answer, sources)
+                history_id = research_history.save_result(
+                    self.store, identity.user_id, ticker, question, answer, sources, grounding=grounding
+                )
                 return self.send_json({"data": {"answer": answer, "sources": sources, "history_id": history_id, "grounding": grounding}})
             if path == "/v1/web/research-history/clear":
                 if payload.get("confirm") != "CLEAR":

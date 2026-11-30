@@ -30,6 +30,8 @@ Fixture có `source=DEMO`, `synthetic=true` và `performance_claim=NONE`. Digest
 
 Chế độ LIVE cần khóa SSI của chính người chạy. Kho `analysis_data` vận hành, dữ liệu tài khoản, credential và log không được commit. Kết quả backtest vận hành trong báo cáo phải được đánh giá riêng về nguồn lịch sử, corporate action, survivorship bias và độ trễ báo cáo tài chính.
 
+Kết quả tái lập và SHA-256 ở trên áp dụng cho dữ liệu mẫu tổng hợp. Backtest vận hành sử dụng tập mã hiện còn niêm yết, nên có thể bỏ sót các mã đã hủy niêm yết trong kỳ kiểm thử. Kho lịch sử lưu cả dữ liệu kế thừa DNSE, DNSE đã điều chỉnh và KBS bên cạnh SSI FastConnect/SSI iBoard. Luồng cập nhật thị trường hiện hành dùng SSI. Khi đối chiếu một lần chạy thực tế, kiểm tra danh sách nguồn trong `historical_lineage_sources` tại `/v1/web/status`. Báo cáo hiệu quả chiến lược cần nêu rõ giới hạn của tập mã, dữ liệu điều chỉnh và kỳ đánh giá ngoài mẫu.
+
 ## Cập nhật chuẩn có kiểm soát
 
 Không sửa trực tiếp SHA-256. Chỉ sau khi chủ động duyệt thay đổi công thức hoặc fixture mới chạy:

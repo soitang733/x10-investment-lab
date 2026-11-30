@@ -80,7 +80,7 @@ class AdapterTests(unittest.TestCase):
         self.assertIn('Độ phủ dữ liệu: 45,4%', block)
         self.assertIn('Điểm TA: 0,0/100', block)
         self.assertIn('MA200: 43.288 đồng/cp · Giá dưới MA200', block)
-        self.assertIn('Hiệu suất 3/6/12 tháng: -16,4% · -19,6% · -33,4%', block)
+        self.assertIn('Hiệu suất 3/6/12 tháng theo phiên tín hiệu: -16,4% · -19,6% · -33,4%', block)
         self.assertIn('Điểm tổng hợp: 11,3/100', block)
 
         with patch('stock_research._sources', return_value=[]), patch(
@@ -89,6 +89,28 @@ class AdapterTests(unittest.TestCase):
             answer, _ = research.existing_provider(context, 'Phân tích ACV')
         self.assertTrue(answer.startswith('KẾT QUẢ ĐỊNH LƯỢNG X10'))
         self.assertIn('AI DIỄN GIẢI', answer)
+
+    def test_stock_evidence_keeps_price_sessions_separate_and_unknowns_explicit(self):
+        signal = {
+            'ticker': 'ACV', 'signal_date': '2026-11-27', 'close': 35300,
+            'ma20': 36000, 'ta_status': 'DATA_REVIEW', 'ta_score': 0,
+            'unified_score': 10, 'trend_pass': 0, 'volume_ratio': 0.65,
+        }
+        price = {'date': '2026-11-30 00:00:00', 'close': 36800, 'high': 37000, 'low': 36100, 'volume': 432100}
+        context = {'signal_from_rule_engine': signal, 'latest_daily_price': price}
+        block = research._stock_evidence_block(context)
+        self.assertIn('Phiên tín hiệu: 2026-11-27', block)
+        self.assertIn('Phiên giá đóng cửa gần nhất: 2026-11-30', block)
+        self.assertIn('Đóng cửa: 36.800 đồng/cp · Cao: 37.000 đồng/cp', block)
+        self.assertIn('Giá dùng cho TA 35.300 đồng/cp', block)
+        self.assertIn('Giá dưới MA20', block)
+        self.assertIn('Điểm TA: Chưa có dữ liệu · Xu hướng: Chưa đủ dữ liệu', block)
+        self.assertIn('Điểm tổng hợp: Chưa có dữ liệu', block)
+        self.assertIn('Điều kiện thị trường: Chưa đủ dữ liệu', block)
+        signal.update(ta_status='READY', market_bull=0)
+        ready = research._stock_evidence_block(context)
+        self.assertIn('Điểm TA: 0,0/100 · Xu hướng: Chưa đạt', ready)
+        self.assertIn('Điều kiện thị trường: Phòng thủ', ready)
 
     def test_provider_output_never_leaks_internal_context_labels(self):
         raw = 'live_market_ssi: null; market_summary DATA_REVIEW MISSING_TA user_portfolio'

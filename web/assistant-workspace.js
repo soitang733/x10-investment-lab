@@ -41,7 +41,13 @@
     const provenance=node('div',null,'assistant-provenance');
     provenance.append(node('span',`AI diễn giải · ${grounding.ai_provider||'Gemini'}`,'assistant-provenance-chip is-ai'),node('span',`Dữ kiện · ${grounding.context_engine||'X10 Investment Lab'}`,'assistant-provenance-chip'),node('span',`Thị trường · ${grounding.market_source||'SSI'}`,'assistant-provenance-chip'));
     provenance.append(node('p',grounding.statement||'Dữ kiện và tín hiệu do X10 cung cấp; AI chỉ diễn giải và không thể thay đổi kết quả X10.'));
-    if(grounding.signal_date||grounding.live_as_of)provenance.append(node('small',[grounding.signal_date?`Tín hiệu X10: ${grounding.signal_date}`:'',grounding.live_as_of?`SSI: ${fmtDate(grounding.live_as_of)}`:''].filter(Boolean).join(' · ')));
+    const dates = [
+      grounding.signal_date && `Tín hiệu X10: ${grounding.signal_date}`,
+      grounding.price_date && `Phiên giá đóng cửa: ${grounding.price_date}`,
+      grounding.live_as_of && `Giá SSI ghi nhận: ${fmtDate(grounding.live_as_of)}`,
+    ].filter(Boolean);
+    if(dates.length)provenance.append(node('small',dates.join(' · ')));
+    else if(saved&&!entry.grounding)provenance.append(node('small','Bản lưu cũ chưa có thông tin đối chiếu thời điểm dữ liệu.'));
     answerHeader.append(provenance);
     const answer=$('ai-answer');answer.replaceChildren();
     // Preserve the provider's text; headings are taken only from text it supplied.
