@@ -579,6 +579,26 @@
   gap: 6px;
 }
 
+.mac-ai-msg.bot .mac-ai-evidence-title {
+  margin: 12px 0 0;
+  padding: 9px 11px 6px;
+  border: 1px solid rgba(8, 119, 110, 0.22);
+  border-bottom: 0;
+  border-radius: 9px 9px 0 0;
+  background: rgba(8, 119, 110, 0.08);
+  color: #08776e;
+}
+
+.mac-ai-msg.bot .mac-ai-evidence-body {
+  margin: 0 0 8px;
+  padding: 3px 11px 10px;
+  border: 1px solid rgba(8, 119, 110, 0.22);
+  border-top: 0;
+  border-radius: 0 0 9px 9px;
+  background: rgba(8, 119, 110, 0.035);
+  font-variant-numeric: tabular-nums;
+}
+
 /* Animations */
 @keyframes mac-orb-spin {
   to { transform: rotate(360deg); }

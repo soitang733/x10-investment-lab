@@ -47,8 +47,9 @@
     // Preserve the provider's text; headings are taken only from text it supplied.
     for(const paragraph of String(entry.answer||'').split(/\n\s*\n/)){
       const lines=paragraph.split('\n'),first=lines[0].trim();
-      if(lines.length>1&&first.length<100&&/^(?:\d+[.)]\s*)?(?:kết quả x10|ai diễn giải|mốc cần theo dõi|kết luận|tóm tắt|dữ kiện|dữ liệu|rủi ro|giới hạn|nguồn|điều kiện|cần theo dõi|nhận định)/i.test(first)){
-        answer.append(node('h3',first),node('p',lines.slice(1).join('\n')));
+      if(lines.length>1&&first.length<100&&/^(?:\d+[.)]\s*)?(?:kết quả(?: định lượng)? x10|sức khỏe doanh nghiệp|xu hướng và dòng tiền|tín hiệu mô hình x10|ai diễn giải|mốc cần theo dõi|kết luận|tóm tắt|dữ kiện|dữ liệu|rủi ro|giới hạn|nguồn|điều kiện|cần theo dõi|nhận định)/i.test(first)){
+        const evidence=/^(?:kết quả(?: định lượng)? x10|sức khỏe doanh nghiệp|xu hướng và dòng tiền|tín hiệu mô hình x10)/i.test(first);
+        answer.append(node('h3',first,evidence?'assistant-evidence-title':''),node('p',lines.slice(1).join('\n'),evidence?'assistant-evidence-body':''));
       }else answer.append(node('p',paragraph));
     }
     renderSources(entry.sources);followups.hidden=false;

@@ -28,6 +28,12 @@ _OUTPUT_LABELS = {
     "DATA_REVIEW": "chưa đủ lịch sử kỹ thuật",
     "MISSING_TA": "thiếu dữ liệu để tính một số chỉ báo kỹ thuật",
     "INSUFFICIENT_DATA": "chưa đủ dữ liệu",
+    "MARKET_DEFENSIVE": "thị trường đang ở trạng thái phòng thủ",
+    "DEFENSIVE_BELOW_REGIME_MA": "VN-Index đang dưới đường trung bình xác định xu hướng",
+    "SCORE_BELOW_ENTRY": "điểm tổng hợp chưa đạt ngưỡng đầu vào",
+    "PRICE_BELOW_MA": "giá nằm dưới đường trung bình",
+    "TRAILING_STOP_60D": "giá giảm khỏi vùng đỉnh 60 phiên",
+    "SCORE_BELOW_EXIT": "điểm tổng hợp thấp hơn ngưỡng kiểm soát vị thế",
 }
 
 
@@ -38,6 +44,89 @@ def _humanize_output(answer: str) -> str:
         text = re.sub(rf"(?<![\w]){re.escape(raw)}(?![\w])", label, text, flags=re.IGNORECASE)
     text = re.sub(r"(?<![\w])null(?![\w])", "chưa có dữ liệu", text, flags=re.IGNORECASE)
     return text.strip()
+
+
+def _finite(value):
+    try:
+        parsed = float(value)
+        return parsed if parsed == parsed and abs(parsed) != float("inf") else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _number(value, digits=1, suffix=""):
+    parsed = _finite(value)
+    if parsed is None:
+        return "Chưa có dữ liệu"
+    return f"{parsed:,.{digits}f}".replace(",", "X").replace(".", ",").replace("X", ".") + suffix
+
+
+def _percent(value, digits=1):
+    parsed = _finite(value)
+    return "Chưa có dữ liệu" if parsed is None else _number(parsed * 100, digits, "%")
+
+
+def _condition(value):
+    return "Đạt" if value in (True, 1, "1") else "Chưa đạt" if value in (False, 0, "0") else "Chưa đủ dữ liệu"
+
+
+def _ma_line(label, close, average):
+    avg = _finite(average)
+    price = _finite(close)
+    relation = "Chưa đủ dữ liệu" if avg is None or price is None else ("Giá trên" if price >= avg else "Giá dưới")
+    return f"- {label}: {_number(avg, 0, ' đồng/cp')} · {relation} {label}"
+
+
+def _stock_evidence_block(context):
+    """Render X10 facts deterministically so the language model cannot omit or alter them."""
+    signal = context.get("signal_from_rule_engine") or {}
+    ticker = str(signal.get("ticker") or "").strip().upper()
+    if not ticker:
+        return ""
+    price = context.get("latest_daily_price") or {}
+    close = signal.get("close") if signal.get("close") is not None else price.get("close")
+    volume = price.get("volume") if price.get("volume") is not None else signal.get("volume")
+    action_labels = {
+        "BUY": "Đạt bộ lọc đầu vào",
+        "WATCH": "Theo dõi",
+        "HOLD": "Đang theo dõi vị thế mô phỏng",
+        "EXIT": "Chạm điều kiện thoát của mô hình",
+        "DATA_REVIEW": "Cần kiểm tra dữ liệu",
+    }
+    action = str(signal.get("final_action") or "DATA_REVIEW").upper()
+    rank = _finite(signal.get("unified_rank"))
+    rank_text = "Chưa xếp hạng" if rank is None else f"Hạng {int(rank)}"
+    lines = [
+        "KẾT QUẢ ĐỊNH LƯỢNG X10",
+        f"- {ticker} · {signal.get('company_name') or 'Chưa có tên doanh nghiệp'} · {signal.get('exchange') or 'Chưa rõ sàn'} · {signal.get('industry') or 'Chưa phân ngành'}",
+        f"- Phiên tín hiệu: {signal.get('signal_date') or price.get('date') or 'Chưa có dữ liệu'}",
+        f"- Đóng cửa: {_number(close, 0, ' đồng/cp')} · Cao/Thấp: {_number(price.get('high'), 0)} / {_number(price.get('low'), 0)} đồng",
+        f"- Khối lượng: {_number(volume, 0, ' cp')} · So với trung bình 20 phiên: {_number(signal.get('volume_ratio'), 2, ' lần')}",
+        f"- Hiệu suất 3/6/12 tháng: {_percent(signal.get('return_3m'))} · {_percent(signal.get('return_6m'))} · {_percent(signal.get('return_12m'))}",
+        "",
+        "SỨC KHỎE DOANH NGHIỆP (FA)",
+        f"- Điểm FA: {_number(signal.get('fa_score'), 1, '/100')} · Độ phủ dữ liệu: {_percent(signal.get('fa_coverage'))}",
+        f"- Chất lượng/Tăng trưởng/Định giá/An toàn: {_number(signal.get('quality_score'), 1)} / {_number(signal.get('growth_score'), 1)} / {_number(signal.get('value_score'), 1)} / {_number(signal.get('safety_score'), 1)}",
+        f"- ROE: {_percent(signal.get('roe'))} · ROA: {_percent(signal.get('roa'))} · Biên lợi nhuận: {_percent(signal.get('profit_margin'))}",
+        f"- Tăng trưởng lợi nhuận: {_percent(signal.get('profit_growth'))} · CAGR doanh thu 3 năm: {_percent(signal.get('revenue_cagr_3y'))}",
+        f"- P/E: {_number(signal.get('pe'), 2, ' lần')} · P/B: {_number(signal.get('pb'), 2, ' lần')} · Nợ/VCSH: {_number(signal.get('debt_equity'), 2, ' lần')}",
+        "",
+        "XU HƯỚNG VÀ DÒNG TIỀN (TA)",
+        f"- Điểm TA: {_number(signal.get('ta_score'), 1, '/100')} · Xu hướng: {_condition(signal.get('trend_pass'))} · Động lượng: {_condition(signal.get('momentum_pass'))}",
+        _ma_line("MA20", close, signal.get("ma20")),
+        _ma_line("MA50", close, signal.get("ma50")),
+        _ma_line("MA100", close, signal.get("ma100")),
+        _ma_line("MA200", close, signal.get("ma200")),
+        f"- Sức mạnh tương đối 6 tháng với VN-Index: {_percent(signal.get('rs_6m'))} · {_condition(signal.get('rs_pass'))}",
+        f"- Vượt đỉnh 20 phiên: {_condition(signal.get('breakout_pass'))} · Điều kiện khối lượng: {_condition(signal.get('volume_pass'))}",
+        "",
+        "TÍN HIỆU MÔ HÌNH X10",
+        f"- Trạng thái: {action_labels.get(action, action)} · Điểm tổng hợp: {_number(signal.get('unified_score'), 1, '/100')} · {rank_text}",
+        f"- Điều kiện thị trường: {'Cho phép đánh giá đầu vào' if signal.get('market_bull') in (True, 1, '1') else 'Phòng thủ, chưa cho phép đầu vào mới'}",
+        f"- Dữ liệu giá cùng phiên: {_condition(signal.get('price_fresh'))}",
+        "- Đây là kết quả của bộ máy X10, không phải khuyến nghị đầu tư cá nhân.",
+    ]
+    return "\n".join(lines)
 
 
 def _generate_via_relay(prompt: str, max_tokens: int = 1900) -> str:
@@ -112,10 +201,19 @@ def existing_provider(context, question):
         "- Chỉ liệt kê top mã (`top_unified_leaders`, `top_volume_surge`, `top_liquidity`) khi người dùng hỏi tìm cổ phiếu / cơ hội / trạng thái bộ lọc X10; khi liệt kê phải kèm điểm X10 / GTGD tỷ đồng để người đọc đánh giá thanh khoản. "
         if is_market else ""
     )
+    structure_guide = (
+        "Cấu trúc câu trả lời theo đúng thứ tự: KẾT QUẢ X10; AI DIỄN GIẢI; MỐC CẦN THEO DÕI; NGUỒN VÀ GIỚI HẠN. "
+        "Phần KẾT QUẢ X10 chỉ nhắc lại dữ kiện có trong ngữ cảnh. "
+        if is_market else
+        "X10 sẽ tự chèn khối số liệu định lượng trước câu trả lời của bạn. Không lặp lại bảng số liệu đó. "
+        "Bạn chỉ trả lời theo đúng thứ tự: AI DIỄN GIẢI; MỐC CẦN THEO DÕI; NGUỒN VÀ GIỚI HẠN. "
+        "Trong AI DIỄN GIẢI phải đối chiếu rõ FA với TA, nêu tác động của độ phủ dữ liệu, vị trí giá so với các MA, động lượng, sức mạnh tương đối, thanh khoản và điều kiện thị trường; không được chỉ nhận xét chung chung. "
+    )
     prompt=("Bạn là Trợ lý AI X10. Bộ máy X10 cung cấp dữ kiện và tín hiệu; bạn CHỈ diễn giải, không tự tính lại điểm, không tạo tín hiệu mới và không thay đổi kết quả X10. "
             "Trả lời bằng tiếng Việt chuyên nghiệp, súc tích, chia đoạn hoặc gạch đầu dòng `- ` gọn gàng, KHÔNG dùng ký tự Markdown (`**`, `#`, `` ` ``) và KHÔNG lặp ngoặc kép dịch máy như `Thấp hơn cơ sở (Discount)` (chỉ viết `chiết khấu (Discount)` hoặc `cao hơn cơ sở (Premium)`). "
             "Không được để lộ tên trường dữ liệu, tên biến, JSON, snake_case hoặc trạng thái nội bộ như live_market_ssi, market_summary, DATA_REVIEW, MISSING_TA, READY, null. Hãy chuyển chúng thành tiếng Việt tự nhiên. "
-            "Cấu trúc câu trả lời theo đúng thứ tự: KẾT QUẢ X10; AI DIỄN GIẢI; MỐC CẦN THEO DÕI; NGUỒN VÀ GIỚI HẠN. Phần KẾT QUẢ X10 chỉ nhắc lại dữ kiện có trong ngữ cảnh. Phần AI DIỄN GIẢI phải ghi rõ đây là diễn giải, không phải tín hiệu mới. "
+            + structure_guide
+            + "Phần AI DIỄN GIẢI phải ghi rõ đây là diễn giải, không phải tín hiệu mới. "
             "Nếu người dùng hỏi nên mua/bán mã nào, không đưa khuyến nghị cá nhân; chỉ nêu mã đang đạt bộ lọc X10, điều kiện, dữ liệu còn thiếu và rủi ro. Nếu không có trích đoạn tin, ghi rõ câu trả lời chỉ dùng dữ liệu X10 và không dùng tin bên ngoài. "
             + scope_guide
             + "Dữ liệu giá, sổ lệnh, chỉ số và phái sinh chỉ từ SSI. Giá cổ phiếu SSI đã là VND/cổ phiếu, "
@@ -130,7 +228,10 @@ def existing_provider(context, question):
         answer = _generate_via_relay(prompt, max_tokens=1900)
     else:
         answer, _ = generate_content(prompt, search=False, max_tokens=1900)
-    return _humanize_output(_plain_text(answer)),_cited_sources(answer,sources)
+    interpreted = _humanize_output(_plain_text(answer))
+    evidence = "" if is_market else _stock_evidence_block(context)
+    complete_answer = f"{evidence}\n\n{interpreted}".strip() if evidence else interpreted
+    return complete_answer,_cited_sources(answer,sources)
 
 
 def existing_adapter():

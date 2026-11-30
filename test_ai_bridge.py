@@ -10,6 +10,7 @@ from unittest.mock import patch
 from x10web import research
 from x10web.store import Store, timestamp
 from web_platform import Handler
+from stock_report import analysis_context
 
 ENV = ('GEMINI_API_KEY', 'GEMINI_FALLBACK_API_KEYS', 'TAVILY_API_KEY', 'X10_AI_RELAY_URL', 'X10_AI_RELAY_SECRET')
 
@@ -54,7 +55,40 @@ class AdapterTests(unittest.TestCase):
         self.assertNotIn('thousand_vnd',seen[0])
         self.assertNotIn('matchPrice',seen[0])
         self.assertIn('CHỈ diễn giải', seen[0])
-        self.assertIn('KẾT QUẢ X10', seen[0])
+        self.assertIn('X10 sẽ tự chèn khối số liệu định lượng', seen[0])
+
+    def test_stock_answer_always_includes_deterministic_fa_ta_evidence(self):
+        context = {
+            'signal_from_rule_engine': {
+                'ticker': 'ACV', 'company_name': 'Cảng Hàng không Việt Nam', 'exchange': 'UPCOM',
+                'industry': 'Vận tải', 'signal_date': '2026-11-27', 'close': 35300,
+                'volume': 383300, 'volume_ratio': 0.65295, 'return_3m': -0.1635,
+                'return_6m': -0.1959, 'return_12m': -0.33396, 'fa_score': 64.1025,
+                'fa_coverage': 0.45416, 'quality_score': 75, 'growth_score': 46.666,
+                'roe': 0.192, 'roa': 0.1482, 'profit_margin': 0.4813,
+                'profit_growth': 0.06754, 'revenue_cagr_3y': 0.2333, 'ta_score': 0,
+                'ma20': 38310, 'ma50': 39628, 'ma100': 40152, 'ma200': 43287.5,
+                'trend_pass': 0, 'momentum_pass': 0, 'rs_6m': -0.07825, 'rs_pass': 0,
+                'breakout_pass': 0, 'volume_pass': 0, 'unified_score': 11.281,
+                'final_action': 'WATCH', 'market_bull': 0, 'price_fresh': 1,
+            },
+            'latest_daily_price': {'date': '2026-11-27', 'high': 35900, 'low': 34800, 'volume': 383300},
+        }
+        block = research._stock_evidence_block(context)
+        self.assertIn('KẾT QUẢ ĐỊNH LƯỢNG X10', block)
+        self.assertIn('Điểm FA: 64,1/100', block)
+        self.assertIn('Độ phủ dữ liệu: 45,4%', block)
+        self.assertIn('Điểm TA: 0,0/100', block)
+        self.assertIn('MA200: 43.288 đồng/cp · Giá dưới MA200', block)
+        self.assertIn('Hiệu suất 3/6/12 tháng: -16,4% · -19,6% · -33,4%', block)
+        self.assertIn('Điểm tổng hợp: 11,3/100', block)
+
+        with patch('stock_research._sources', return_value=[]), patch(
+            'stock_ai_reply.generate_content', return_value=('AI DIỄN GIẢI\nCác chỉ báo cho thấy xu hướng yếu.', [])
+        ):
+            answer, _ = research.existing_provider(context, 'Phân tích ACV')
+        self.assertTrue(answer.startswith('KẾT QUẢ ĐỊNH LƯỢNG X10'))
+        self.assertIn('AI DIỄN GIẢI', answer)
 
     def test_provider_output_never_leaks_internal_context_labels(self):
         raw = 'live_market_ssi: null; market_summary DATA_REVIEW MISSING_TA user_portfolio'
@@ -92,6 +126,20 @@ class AdapterTests(unittest.TestCase):
 
 
 class MissingDataContextTests(unittest.TestCase):
+    def test_analysis_context_keeps_decision_grade_fa_ta_fields(self):
+        signal = {
+            'ticker': 'ACV', 'ma100': 40152, 'rs_6m': -0.078, 'rs_pass': 0,
+            'market_bull': 0, 'effective_fa': 56.4, 'unified_score': 11.3,
+            'unified_rank': None, 'entry_eligible': 0, 'price_fresh': 1,
+            'exit_reason_code': 'PRICE_BELOW_MA|SCORE_BELOW_EXIT',
+        }
+        result = analysis_context({'signal': signal})['signal_from_rule_engine']
+        for key in ('ma100', 'rs_6m', 'rs_pass', 'market_bull', 'effective_fa',
+                    'unified_score', 'unified_rank', 'entry_eligible', 'price_fresh',
+                    'exit_reason_code'):
+            self.assertIn(key, result)
+            self.assertEqual(result[key], signal[key])
+
     def test_context_without_rule_engine_data_marks_sections_unavailable(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

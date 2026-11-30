@@ -221,11 +221,15 @@
         for (const para of String(m.text || '').split(/\n\s*\n/)) {
           const lines = para.split('\n');
           const first = lines[0].trim();
-          if (lines.length > 1 && first.length < 90 && /^(?:\d+[.)]\s*)?(?:kết quả x10|ai diễn giải|mốc cần theo dõi|kết luận|tóm tắt|dữ kiện|dữ liệu|rủi ro|giới hạn|nguồn|điều kiện|cần theo dõi|nhận định|thị trường|cổ phiếu)/i.test(first)) {
+          if (lines.length > 1 && first.length < 90 && /^(?:\d+[.)]\s*)?(?:kết quả(?: định lượng)? x10|sức khỏe doanh nghiệp|xu hướng và dòng tiền|tín hiệu mô hình x10|ai diễn giải|mốc cần theo dõi|kết luận|tóm tắt|dữ kiện|dữ liệu|rủi ro|giới hạn|nguồn|điều kiện|cần theo dõi|nhận định|thị trường|cổ phiếu)/i.test(first)) {
             const h = document.createElement('h4');
             h.textContent = first;
             const p = document.createElement('p');
             p.textContent = lines.slice(1).join('\n');
+            if (/^(?:kết quả(?: định lượng)? x10|sức khỏe doanh nghiệp|xu hướng và dòng tiền|tín hiệu mô hình x10)/i.test(first)) {
+              h.className = 'mac-ai-evidence-title';
+              p.className = 'mac-ai-evidence-body';
+            }
             bubble.append(h, p);
           } else {
             const p = document.createElement('p');

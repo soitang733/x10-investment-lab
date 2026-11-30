@@ -16,6 +16,8 @@
 #ai .assistant-answer{font-size:14px;line-height:1.8;white-space:normal}
 #ai .assistant-answer p{white-space:pre-wrap;margin:0 0 14px}
 #ai .assistant-answer h3{font-size:15px;margin:20px 0 8px}
+#ai .assistant-answer .assistant-evidence-title{margin:16px 0 0;padding:11px 14px 8px;border:1px solid #cde4e0;border-bottom:0;border-radius:10px 10px 0 0;background:#edf8f6;color:#075f58;letter-spacing:.02em}
+#ai .assistant-answer .assistant-evidence-body{margin:0 0 10px;padding:4px 14px 13px;border:1px solid #cde4e0;border-top:0;border-radius:0 0 10px 10px;background:#f8fcfb;color:#243c45;font-variant-numeric:tabular-nums}
 #ai .assistant-sources{display:grid;gap:7px;margin:18px 0}
 #ai .assistant-sources:empty{display:none}
 #ai .assistant-sources h3{font-size:13px;margin:0}

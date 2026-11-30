@@ -118,9 +118,11 @@ def analysis_context(context: dict[str, Any]) -> dict[str, Any]:
         "growth_score", "value_score", "safety_score", "fa_score", "ta_status", "ta_score",
         "roe", "roa", "profit_margin", "profit_growth", "revenue_cagr_3y", "pe", "pb",
         "debt_equity", "current_ratio", "close", "volume", "avg_vol20", "volume_ratio",
-        "ma20", "ma50", "ma200", "high_close20", "high_close60", "return_3m",
+        "ma20", "ma50", "ma100", "ma200", "high_close20", "high_close60", "return_3m",
         "return_6m", "return_12m", "trend_pass", "momentum_pass", "breakout_pass",
-        "volume_pass", "market_context", "missing_data_reason",
+        "volume_pass", "rs_6m", "rs_pass", "market_bull", "market_context",
+        "effective_fa", "unified_score", "unified_rank", "entry_eligible", "buy_pass",
+        "price_fresh", "screen_action", "exit_reason_code", "missing_data_reason",
     )
     price_keys = ("date", "open", "high", "low", "close", "adjusted_close", "volume", "source")
     benchmark_keys = ("date", "close", "return_1d", "volume", "source")
