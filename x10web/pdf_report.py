@@ -808,7 +808,6 @@ def render_stock_html(bundle: dict[str, Any], *, depth: str = "full", include_ne
     industry_val = bundle.get("industry_valuation") or {}
     news_items = (bundle.get("news") or []) if include_news else []
     news_meta = bundle.get("news_meta") or {}
-    raw_report_text = str(bundle.get("report_text") or "").strip()
     generated_at = str(bundle.get("generated_at") or datetime.now(VN).strftime("%Y-%m-%d %H:%M"))
 
     comp_name = company.get("company_name") or signal.get("company_name") or ticker
@@ -1103,10 +1102,6 @@ def render_stock_html(bundle: dict[str, Any], *, depth: str = "full", include_ne
     if depth == "full":
         pages.append(("Tin tức trực tuyến", p_news))
 
-    clean_report_lines = [line.strip() for line in raw_report_text.splitlines() if line.strip()]
-    compact_report = "\n".join(clean_report_lines)
-    clip_lim = 1250 if depth == "full" else 750
-    clipped_report = compact_report[:clip_lim] + ("\n… (xem đầy đủ trên nền tảng web X10)" if len(compact_report) > clip_lim else "")
     risk_items_html = "".join(f"<li>{_esc(r)}</li>" for r in (comm.get("risks_and_watch") or [])[:4])
     risk_box_html = (
         f'<div class="analysis-box"><div class="analysis-title">Rủi ro trọng yếu & Điểm cần theo dõi</div>'
@@ -1125,14 +1120,10 @@ def render_stock_html(bundle: dict[str, Any], *, depth: str = "full", include_ne
     missing_html = "".join(f"<li>{_esc(m)}</li>" for m in missing_items) or "<li>Dữ liệu cốt lõi cho tín hiệu ngày đã sẵn sàng trong kho X10.</li>"
 
     p_end = f"""
-    <div class="eyebrow">06 / BÁO CÁO GỐC X10, KIỂM SOÁT RỦI RO & PHƯƠNG PHÁP</div>
-    <h1>Rủi ro trọng yếu, Nguyên văn X10 & Miễn trừ trách nhiệm</h1>
+    <div class="eyebrow">06 / KIỂM SOÁT RỦI RO, CHẤT LƯỢNG DỮ LIỆU & PHƯƠNG PHÁP</div>
+    <h1>Rủi ro trọng yếu, minh bạch dữ liệu & phương pháp X10</h1>
     {risk_box_html}
     {"" if depth == "full" else f"<h2>Tin tức nổi bật</h2>{news_body}"}
-    <div class="card" style="margin-bottom:8px">
-      <h3>Nguyên văn phân tích từ bộ máy X10 (stock_report)</h3>
-      <div class="report-text">{_esc(clipped_report or "Chưa có bản thuyết minh văn bản cho mã này.")}</div>
-    </div>
     <div class="card tint" style="margin-bottom:8px">
       <h3>Kiểm tra khoảng trống dữ liệu & Minh bạch nguồn</h3>
       <ul style="padding-left:16px;margin:4px 0">{missing_html}</ul>
@@ -1141,7 +1132,7 @@ def render_stock_html(bundle: dict[str, Any], *, depth: str = "full", include_ne
       <strong>Tuyên bố học thuật & Miễn trừ trách nhiệm:</strong> Báo cáo được khởi tạo tự động bởi X10 Investment Lab tại thời điểm {_esc(generated_at)} (giờ Việt Nam). Mọi tín hiệu MUA / NẮM GIỮ / THOÁT là kết quả lọc định lượng (20% FA + 80% TA), KHÔNG phải khuyến nghị mua bán hay tư vấn đầu tư cá nhân. Không ghép giá intraday vào chuỗi kiểm thử quá khứ; mọi giá trị thiếu được giữ trống hoặc ghi “Chưa có”.
     </div>
     """
-    pages.append(("Phương pháp & Rủi ro", p_end))
+    pages.append(("Rủi ro & Minh bạch dữ liệu", p_end))
 
     total = len(pages)
     rendered_pages = [

@@ -326,6 +326,10 @@ class HttpIntegrationTests(unittest.TestCase):
         with patch.object(self.handler,'research_adapter',adapter):
             status,result,_=self.req('/v1/ai-analysis',{'ticker':'FPT','question':'Explain rules'},**opts)
         self.assertEqual(status,200,result);self.assertEqual(result['data']['answer'],'Offline injected explanation')
+        self.assertEqual(result['data']['grounding']['ai_provider'],'Gemini')
+        self.assertEqual(result['data']['grounding']['context_engine'],'X10 Investment Lab')
+        self.assertEqual(result['data']['grounding']['ai_role'],'INTERPRET_ONLY')
+        self.assertIn('không thể thay đổi',result['data']['grounding']['statement'])
         self.assertEqual(recorded[0][0]['signal_from_rule_engine']['ticker'],'FPT')
         self.assertEqual(self.req('/v1/ai-analysis',{'ticker':'FPT','question':'Explain rules'},**opts)[0],503)
 

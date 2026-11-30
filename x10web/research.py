@@ -1,5 +1,6 @@
 """Bridge to X10's existing Gemini/Tavily research, without Telegram or DNSE."""
 import os
+import re
 
 
 def configured(name):
@@ -9,6 +10,34 @@ def configured(name):
 
 def _relay_configured():
     return configured('X10_AI_RELAY_URL') and configured('X10_AI_RELAY_SECRET')
+
+
+_OUTPUT_LABELS = {
+    "live_market_ssi": "dữ liệu SSI trong phiên",
+    "market_summary": "dữ liệu phiên hoàn tất và kết quả X10",
+    "derivatives_by_index": "dữ liệu phái sinh theo chỉ số",
+    "derivatives_front": "hợp đồng phái sinh kỳ gần",
+    "discover_overview": "bộ lọc thị trường X10",
+    "top_unified_leaders": "các mã có điểm X10 nổi bật",
+    "top_volume_surge": "các mã có khối lượng tăng mạnh",
+    "top_liquidity": "các mã có thanh khoản nổi bật",
+    "user_portfolio": "danh mục mô phỏng",
+    "signal_from_rule_engine": "tín hiệu do bộ máy X10 tính",
+    "latest_daily_price": "giá phiên hoàn tất gần nhất",
+    "ssi_market_snapshot": "ảnh chụp thị trường SSI",
+    "DATA_REVIEW": "chưa đủ lịch sử kỹ thuật",
+    "MISSING_TA": "thiếu dữ liệu để tính một số chỉ báo kỹ thuật",
+    "INSUFFICIENT_DATA": "chưa đủ dữ liệu",
+}
+
+
+def _humanize_output(answer: str) -> str:
+    """Keep provider prose user-facing and prevent internal context keys leaking."""
+    text = str(answer or "")
+    for raw, label in _OUTPUT_LABELS.items():
+        text = re.sub(rf"(?<![\w]){re.escape(raw)}(?![\w])", label, text, flags=re.IGNORECASE)
+    text = re.sub(r"(?<![\w])null(?![\w])", "chưa có dữ liệu", text, flags=re.IGNORECASE)
+    return text.strip()
 
 
 def _generate_via_relay(prompt: str, max_tokens: int = 1900) -> str:
@@ -83,7 +112,11 @@ def existing_provider(context, question):
         "- Chỉ liệt kê top mã (`top_unified_leaders`, `top_volume_surge`, `top_liquidity`) khi người dùng hỏi tìm cổ phiếu / cơ hội / trạng thái bộ lọc X10; khi liệt kê phải kèm điểm X10 / GTGD tỷ đồng để người đọc đánh giá thanh khoản. "
         if is_market else ""
     )
-    prompt=("Bạn là trợ lý phân tích định lượng X10 Investment Lab. Trả lời bằng tiếng Việt chuyên nghiệp, súc tích, chia đoạn hoặc gạch đầu dòng `- ` gọn gàng, KHÔNG dùng ký tự Markdown (`**`, `#`, `` ` ``) và KHÔNG lặp ngoặc kép dịch máy như `Thấp hơn cơ sở (Discount)` (chỉ viết `chiết khấu (Discount)` hoặc `cao hơn cơ sở (Premium)`). "
+    prompt=("Bạn là Trợ lý AI X10. Bộ máy X10 cung cấp dữ kiện và tín hiệu; bạn CHỈ diễn giải, không tự tính lại điểm, không tạo tín hiệu mới và không thay đổi kết quả X10. "
+            "Trả lời bằng tiếng Việt chuyên nghiệp, súc tích, chia đoạn hoặc gạch đầu dòng `- ` gọn gàng, KHÔNG dùng ký tự Markdown (`**`, `#`, `` ` ``) và KHÔNG lặp ngoặc kép dịch máy như `Thấp hơn cơ sở (Discount)` (chỉ viết `chiết khấu (Discount)` hoặc `cao hơn cơ sở (Premium)`). "
+            "Không được để lộ tên trường dữ liệu, tên biến, JSON, snake_case hoặc trạng thái nội bộ như live_market_ssi, market_summary, DATA_REVIEW, MISSING_TA, READY, null. Hãy chuyển chúng thành tiếng Việt tự nhiên. "
+            "Cấu trúc câu trả lời theo đúng thứ tự: KẾT QUẢ X10; AI DIỄN GIẢI; MỐC CẦN THEO DÕI; NGUỒN VÀ GIỚI HẠN. Phần KẾT QUẢ X10 chỉ nhắc lại dữ kiện có trong ngữ cảnh. Phần AI DIỄN GIẢI phải ghi rõ đây là diễn giải, không phải tín hiệu mới. "
+            "Nếu người dùng hỏi nên mua/bán mã nào, không đưa khuyến nghị cá nhân; chỉ nêu mã đang đạt bộ lọc X10, điều kiện, dữ liệu còn thiếu và rủi ro. Nếu không có trích đoạn tin, ghi rõ câu trả lời chỉ dùng dữ liệu X10 và không dùng tin bên ngoài. "
             + scope_guide
             + "Dữ liệu giá, sổ lệnh, chỉ số và phái sinh chỉ từ SSI. Giá cổ phiếu SSI đã là VND/cổ phiếu, "
             "không nhân 1000; chỉ số và hợp đồng tương lai dùng điểm. Không có dữ liệu DNSE trong luồng này. "
@@ -97,7 +130,7 @@ def existing_provider(context, question):
         answer = _generate_via_relay(prompt, max_tokens=1900)
     else:
         answer, _ = generate_content(prompt, search=False, max_tokens=1900)
-    return _plain_text(answer),_cited_sources(answer,sources)
+    return _humanize_output(_plain_text(answer)),_cited_sources(answer,sources)
 
 
 def existing_adapter():

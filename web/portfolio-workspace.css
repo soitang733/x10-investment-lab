@@ -64,6 +64,17 @@
 .pw-up { color:#07875e; }
 .pw-down { color:#d63852; }
 .pw-inline-warning { color:#916119; font-size:12px; }
+.pw-unified-intro { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:18px 20px; margin-bottom:12px; border:1px solid #b8e2db; border-radius:12px; background:linear-gradient(110deg,#f3fbfa,#fff); }
+.pw-unified-intro h2 { margin:3px 0 4px; font-size:20px; }
+.pw-unified-intro p { margin:0; color:var(--muted,#637888); font-size:13px; }
+.pw-paper-badge { display:inline-flex; align-items:center; min-height:30px; padding:5px 10px; border:1px solid #95d4c9; border-radius:999px; background:#e6f5f3; color:#08776e; font-size:11px; font-weight:750; letter-spacing:.04em; white-space:nowrap; }
+.pw-unified-tabs { display:flex; gap:4px; padding:4px; margin-bottom:16px; border:1px solid var(--line,#dce6ea); border-radius:10px; background:var(--panel2,#f1f5f7); }
+.pw-unified-tabs button { flex:1; min-height:38px; border:0; border-radius:7px; background:transparent; color:var(--muted,#637888); font-weight:600; }
+.pw-unified-tabs button:hover { background:rgba(255,255,255,.72); color:var(--text,#193448); }
+.pw-unified-tabs button.selected { background:#08776e; color:#fff; box-shadow:0 1px 3px rgba(8,119,110,.24); }
+.pw-unified-panel[hidden] { display:none; }
+.pw-unified-panel>.metrics { margin-bottom:16px; }
+.pw-unified-panel>.panel:last-child { margin-bottom:0; }
 .pw-ticket-expiry { padding:9px 12px; background:#eaf6f2; color:#08776e; border-radius:6px; font-size:12px; margin:12px 0 0; }
 .pw-ticket-expiry.pw-expired { background:#fff7e6; color:#916119; }
 body.light .pw-stat,body.light .pw-trade-steps li { background:#fff; }

@@ -396,6 +396,35 @@
   font-weight: 600;
 }
 
+.mac-ai-provenance {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 7px 0 8px;
+  padding: 8px;
+  border: 1px solid color-mix(in srgb, #08776e 28%, var(--line));
+  border-radius: 9px;
+  background: color-mix(in srgb, #e6f5f3 72%, var(--panel));
+}
+
+.mac-ai-provenance span {
+  padding: 2px 6px;
+  border: 1px solid color-mix(in srgb, #08776e 22%, var(--line));
+  border-radius: 999px;
+  background: var(--panel);
+  color: #08776e;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.mac-ai-provenance p {
+  flex-basis: 100%;
+  margin: 2px 0 0 !important;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
 /* Animated Thinking Bubble (...) */
 .mac-ai-thinking {
   align-self: flex-start;

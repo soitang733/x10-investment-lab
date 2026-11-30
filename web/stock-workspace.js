@@ -121,7 +121,7 @@
   const financialHost=make('div','stock-financial-workspace');financialHost.id='stock-financial-workspace';$('financials-table').before(financialHost);
   const originalFinancials=make('details','stock-financial-raw','<summary>Xem các dòng báo cáo gốc</summary>');originalFinancials.open=true;$('financials-table').before(originalFinancials);originalFinancials.append($('financials-table'));
   const reportHost=make('div','stock-report-workspace');reportHost.id='stock-report-workspace';$('original-report').before(reportHost);
-  const reportRaw=make('details','stock-report-raw','<summary>Xem nguyên văn báo cáo X10</summary>');$('original-report').before(reportRaw);reportRaw.append($('original-report'));
+  const reportRaw=make('div','stock-report-raw');reportRaw.hidden=true;reportRaw.setAttribute('aria-hidden','true');$('original-report').before(reportRaw);reportRaw.append($('original-report'));
   function current(detail){
     const ticker=String(detail?.ticker||'').toUpperCase(),selected=String($('ticker').value||'').trim().toUpperCase();
     if(!ticker||ticker!==selected)return false;

@@ -8,6 +8,11 @@
 #ai .assistant-answer-header{margin-top:22px;border-top:1px solid var(--line,#dce6ea);padding-top:18px}
 #ai .assistant-answer-meta{font-size:11px;color:var(--muted,#657986)}
 #ai .assistant-answer-header h3{font-size:17px;line-height:1.5;margin:7px 0 14px}
+#ai .assistant-provenance{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:12px 14px;margin:8px 0 16px;border:1px solid #b8e2db;background:#f1faf8;border-radius:10px}
+#ai .assistant-provenance-chip{display:inline-flex;align-items:center;min-height:26px;padding:4px 8px;border:1px solid #c9ddd9;border-radius:999px;background:#fff;color:#315d59;font-size:11px;font-weight:650}
+#ai .assistant-provenance-chip.is-ai{border-color:#aebcf0;color:#4054a8;background:#f2f5ff}
+#ai .assistant-provenance p{flex-basis:100%;margin:2px 0 0;color:#244b48;font-size:12px;line-height:1.55}
+#ai .assistant-provenance small{flex-basis:100%;color:var(--muted,#657986);font-size:11px}
 #ai .assistant-answer{font-size:14px;line-height:1.8;white-space:normal}
 #ai .assistant-answer p{white-space:pre-wrap;margin:0 0 14px}
 #ai .assistant-answer h3{font-size:15px;margin:20px 0 8px}

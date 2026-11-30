@@ -53,6 +53,16 @@ class AdapterTests(unittest.TestCase):
         self.assertIn('VND_per_share',seen[0])
         self.assertNotIn('thousand_vnd',seen[0])
         self.assertNotIn('matchPrice',seen[0])
+        self.assertIn('CHỈ diễn giải', seen[0])
+        self.assertIn('KẾT QUẢ X10', seen[0])
+
+    def test_provider_output_never_leaks_internal_context_labels(self):
+        raw = 'live_market_ssi: null; market_summary DATA_REVIEW MISSING_TA user_portfolio'
+        clean = research._humanize_output(raw)
+        for internal in ('live_market_ssi', 'market_summary', 'DATA_REVIEW', 'MISSING_TA', 'user_portfolio', 'null'):
+            self.assertNotIn(internal, clean)
+        self.assertIn('dữ liệu SSI trong phiên', clean)
+        self.assertIn('danh mục mô phỏng', clean)
 
     def test_relay_mode_forwards_prompt_and_secret_without_exposing_secret(self):
         captured = {}

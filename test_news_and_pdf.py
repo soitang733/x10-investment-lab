@@ -295,6 +295,9 @@ class PdfReportTests(unittest.TestCase):
         self.assertIn("FPT lập kỷ lục doanh thu phần mềm", html_full)
         self.assertIn("Nhận định tổng quan & Luận điểm phân tích", html_full)
         self.assertIn("<svg ", html_full)
+        self.assertNotIn("Nguyên văn phân tích", html_full)
+        self.assertNotIn("stock_report", html_full)
+        self.assertIn("minh bạch dữ liệu", html_full)
 
         pdf_full = pdf_report.html_to_pdf_bytes(html_full)
         self.assertTrue(pdf_full.startswith(b"%PDF-"))
@@ -304,6 +307,7 @@ class PdfReportTests(unittest.TestCase):
             self.assertIn("NHẬN ĐỊNH TỔNG QUAN", doc[0].get_text().upper())
             self.assertIn("NHẬN XÉT KỸ THUẬT", doc[1].get_text().upper())
             self.assertIn("CafeF", doc[4].get_text())
+            self.assertNotIn("NGUYÊN VĂN PHÂN TÍCH", "\n".join(page.get_text().upper() for page in doc))
 
         html_compact = pdf_report.render_stock_html(bundle, depth="compact", include_news=False)
         pdf_compact = pdf_report.html_to_pdf_bytes(html_compact)

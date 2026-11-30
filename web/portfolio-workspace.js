@@ -84,6 +84,51 @@
     $('order-form')?.addEventListener('submit',()=>{const button=$('place-order');if(button&&!button.disabled)updateSteps(2);},true);
     $('positions')?.addEventListener('click',event=>{if(event.target.closest('button')?.textContent.includes('Chuẩn bị bán'))invalidate();},true);
   }
+
+  function buildUnifiedPortfolio(){
+    const portfolio=$('portfolio');
+    if(!portfolio||!trading||portfolio.dataset.unified==='1')return;
+    portfolio.dataset.unified='1';portfolio.classList.add('pw-unified-workspace');
+
+    const metricsHost=$('portfolio-metrics'),warningHost=$('risk-warnings'),positionsPanel=$('positions')?.closest('article');
+    const portfolioGrid=[...portfolio.children].find(el=>el.classList?.contains('grid'));
+    const riskPanel=$('correlation')?.closest('article');
+    const tradeSteps=trading.querySelector('.pw-trade-steps');
+    const tradeGrid=[...trading.children].find(el=>el.classList?.contains('grid'));
+    const historyPanel=$('trades')?.closest('article');
+
+    const intro=document.createElement('div');intro.className='pw-unified-intro';intro.innerHTML='<div><span class="pw-eyebrow">KHÔNG GỬI LỆNH THẬT</span><h2>Danh mục mô phỏng</h2><p>Theo dõi tài sản, kiểm tra lệnh, đánh giá rủi ro và xem lịch sử trong một không gian thống nhất.</p></div><span class="pw-paper-badge">MÔ PHỎNG</span>';
+    const tabs=document.createElement('div');tabs.className='pw-unified-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Nội dung danh mục mô phỏng');
+    const definitions=[['overview','Tổng quan'],['trade','Giao dịch'],['risk','Rủi ro'],['history','Lịch sử']];
+    const panels={};
+    for(const [key,label] of definitions){
+      const button=document.createElement('button');button.type='button';button.dataset.portfolioTab=key;button.setAttribute('role','tab');button.setAttribute('aria-controls',`pw-unified-${key}`);button.textContent=label;tabs.append(button);
+      const panel=document.createElement('div');panel.id=`pw-unified-${key}`;panel.className='pw-unified-panel';panel.setAttribute('role','tabpanel');panels[key]=panel;
+    }
+    for(const node of [metricsHost,warningHost,positionsPanel])if(node)panels.overview.append(node);
+    for(const node of [tradeSteps,tradeGrid])if(node)panels.trade.append(node);
+    for(const node of [portfolioGrid,riskPanel])if(node)panels.risk.append(node);
+    if(historyPanel)panels.history.append(historyPanel);
+    portfolio.replaceChildren(intro,tabs,...definitions.map(([key])=>panels[key]));
+
+    let active='overview';
+    const select=key=>{
+      active=panels[key]?key:'overview';
+      for(const [name,panel] of Object.entries(panels))panel.hidden=name!==active;
+      for(const button of tabs.querySelectorAll('button')){const chosen=button.dataset.portfolioTab===active;button.classList.toggle('selected',chosen);button.setAttribute('aria-selected',String(chosen));button.tabIndex=chosen?0:-1;}
+    };
+    tabs.addEventListener('click',event=>{const button=event.target.closest('button[data-portfolio-tab]');if(button)select(button.dataset.portfolioTab);});
+    tabs.addEventListener('keydown',event=>{const buttons=[...tabs.querySelectorAll('button')],index=buttons.indexOf(event.target);if(index<0||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?buttons.length-1:(index+(event.key==='ArrowRight'?1:-1)+buttons.length)%buttons.length;select(buttons[next].dataset.portfolioTab);buttons[next].focus();});
+    select('overview');
+    window.X10PortfolioTabs={select,current:()=>active};
+
+    document.querySelectorAll('a[href="#trading"]').forEach(link=>link.remove());
+    document.querySelectorAll('[data-go="trading"]').forEach(button=>{button.dataset.go='portfolio';button.addEventListener('click',()=>select('trade'));});
+    const redirectTrading=()=>{if(location.hash==='#trading'){select('trade');location.replace('#portfolio');}};
+    window.addEventListener('hashchange',redirectTrading);
+    redirectTrading();
+  }
+  buildUnifiedPortfolio();
   window.addEventListener('x10:risk-data',event=>renderRisk(event.detail));
   window.addEventListener('x10:pretrade-data',event=>renderPretrade(event.detail));
   window.addEventListener('x10:pretrade-invalidated',invalidate);

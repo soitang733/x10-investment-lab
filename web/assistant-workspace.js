@@ -9,7 +9,7 @@
   let generation=0,answerSeen=false,historyItems=[],selectedId=null;
   const composer=$('ai-form').closest('article');composer.classList.add('assistant-conversation');
   const context=node('div',null,'assistant-context');context.id='assistant-context';
-  const contextMark=node('span','ĐANG NGHIÊN CỨU','assistant-context-label'),contextTicker=node('strong',currentTicker()),contextText=node('span','Dữ liệu thị trường SSI · diễn giải Gemini · tin bổ trợ Tavily');context.append(contextMark,contextTicker,contextText);composer.prepend(context);
+  const contextMark=node('span','TRỢ LÝ AI X10','assistant-context-label'),contextTicker=node('strong',currentTicker()),contextText=node('span','X10 chuẩn bị dữ kiện · Gemini chỉ diễn giải · SSI cung cấp dữ liệu thị trường');context.append(contextMark,contextTicker,contextText);composer.prepend(context);
   const status=node('p','Câu hỏi chỉ được gửi khi bạn bấm “Gửi câu hỏi”.','assistant-status');status.id='assistant-request-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');$('ai-form').after(status);
   const answerHeader=node('div',null,'assistant-answer-header');answerHeader.id='assistant-answer-header';answerHeader.hidden=true;status.after(answerHeader);
   $('ai-answer').classList.add('assistant-answer');$('ai-sources').classList.add('assistant-sources');
@@ -26,22 +26,28 @@
   $('ai-sources').after(followups);
 
   function syncContext(){contextTicker.textContent=currentTicker();for(const b of followups.querySelectorAll('button'))b.textContent=b.dataset.template.replaceAll('{ticker}',currentTicker());}
-  function clearAnswer(){answerHeader.hidden=true;answerHeader.replaceChildren();$('ai-answer').textContent='Chọn mã và đặt câu hỏi. Phần giải thích chỉ dùng dữ liệu hiện có; dữ liệu thiếu sẽ được nêu rõ.';$('ai-sources').replaceChildren();followups.hidden=true;selectedId=null;}
+  function clearAnswer(){answerHeader.hidden=true;answerHeader.replaceChildren();$('ai-answer').textContent='Chọn mã và đặt câu hỏi. AI chỉ diễn giải dữ kiện do hệ thống X10 cung cấp; dữ liệu thiếu sẽ được nêu rõ.';$('ai-sources').replaceChildren();followups.hidden=true;selectedId=null;}
   function renderSources(sources){
     const wrap=$('ai-sources');wrap.replaceChildren(node('h3','Nguồn được trích dẫn'));
     const safe=[];
     for(const [index,source] of (sources||[]).entries()){
       try{const url=new URL(source.url);if(!['http:','https:'].includes(url.protocol)||url.username||url.password)continue;const a=node('a',`[${source.id||index+1}] ${source.title||url.hostname}`);a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';safe.push(a);}catch{}
     }
-    if(safe.length)wrap.append(...safe);else wrap.append(node('p','Câu trả lời này không kèm liên kết nguồn được trích dẫn. Đối chiếu với dữ liệu và phương pháp X10 khi sử dụng.','assistant-source-empty'));
+    if(safe.length)wrap.append(...safe);else wrap.append(node('p','Không dùng tin bên ngoài trong câu trả lời này; phần diễn giải chỉ dựa trên dữ liệu X10 hiện có.','assistant-source-empty'));
   }
   function renderAnswer(entry,{saved=false}={}){
-    selectedId=entry.id??null;answerHeader.hidden=false;answerHeader.replaceChildren(node('span',`${entry.ticker||currentTicker()} · ${saved?'Câu trả lời đã lưu':'Câu trả lời mới'}${entry.created_at?' · '+fmtDate(entry.created_at):''}`,'assistant-answer-meta'),node('h3',entry.question||'Kết quả nghiên cứu'));
+    const grounding=entry.grounding||{};
+    selectedId=entry.id??null;answerHeader.hidden=false;answerHeader.replaceChildren(node('span',`${entry.ticker||currentTicker()} · ${saved?'Câu trả lời AI đã lưu':'Câu trả lời AI mới'}${entry.created_at?' · '+fmtDate(entry.created_at):''}`,'assistant-answer-meta'),node('h3',entry.question||'Kết quả diễn giải của AI'));
+    const provenance=node('div',null,'assistant-provenance');
+    provenance.append(node('span',`AI diễn giải · ${grounding.ai_provider||'Gemini'}`,'assistant-provenance-chip is-ai'),node('span',`Dữ kiện · ${grounding.context_engine||'X10 Investment Lab'}`,'assistant-provenance-chip'),node('span',`Thị trường · ${grounding.market_source||'SSI'}`,'assistant-provenance-chip'));
+    provenance.append(node('p',grounding.statement||'Dữ kiện và tín hiệu do X10 cung cấp; AI chỉ diễn giải và không thể thay đổi kết quả X10.'));
+    if(grounding.signal_date||grounding.live_as_of)provenance.append(node('small',[grounding.signal_date?`Tín hiệu X10: ${grounding.signal_date}`:'',grounding.live_as_of?`SSI: ${fmtDate(grounding.live_as_of)}`:''].filter(Boolean).join(' · ')));
+    answerHeader.append(provenance);
     const answer=$('ai-answer');answer.replaceChildren();
     // Preserve the provider's text; headings are taken only from text it supplied.
     for(const paragraph of String(entry.answer||'').split(/\n\s*\n/)){
       const lines=paragraph.split('\n'),first=lines[0].trim();
-      if(lines.length>1&&first.length<100&&/^(?:\d+[.)]\s*)?(?:kết luận|tóm tắt|dữ kiện|dữ liệu|rủi ro|giới hạn|nguồn|điều kiện|cần theo dõi|nhận định)/i.test(first)){
+      if(lines.length>1&&first.length<100&&/^(?:\d+[.)]\s*)?(?:kết quả x10|ai diễn giải|mốc cần theo dõi|kết luận|tóm tắt|dữ kiện|dữ liệu|rủi ro|giới hạn|nguồn|điều kiện|cần theo dõi|nhận định)/i.test(first)){
         answer.append(node('h3',first),node('p',lines.slice(1).join('\n')));
       }else answer.append(node('p',paragraph));
     }

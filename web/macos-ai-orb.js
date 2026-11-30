@@ -12,7 +12,7 @@
   const fab = document.createElement('button');
   fab.id = 'x10-mac-ai-fab';
   fab.type = 'button';
-  fab.setAttribute('aria-label', 'Mở trợ lý X10 macOS AI');
+  fab.setAttribute('aria-label', 'Mở Trợ lý AI X10');
   fab.setAttribute('aria-expanded', 'false');
   fab.innerHTML = `
     <span class="mac-ai-orb-ring" aria-hidden="true"></span>
@@ -50,7 +50,7 @@
         <circle cx="44" cy="21" r="2.2" fill="#ffffff" fill-opacity="0.9"/>
       </g>
     </svg>
-    <span class="mac-ai-pill" id="x10-mac-ai-pill">Hỏi X10 AI · Toàn thị trường</span>`;
+    <span class="mac-ai-pill" id="x10-mac-ai-pill">Trợ lý AI X10 · Dữ liệu X10</span>`;
   document.body.append(fab);
 
   /* ------------------------------------------------------------------------
@@ -58,7 +58,7 @@
      ------------------------------------------------------------------------ */
   const panel = document.createElement('section');
   panel.id = 'x10-mac-ai-panel';
-  panel.setAttribute('aria-label', 'Cửa sổ Trợ lý macOS AI');
+  panel.setAttribute('aria-label', 'Cửa sổ Trợ lý AI X10');
   panel.hidden = true;
   panel.innerHTML = `
     <header class="mac-ai-titlebar">
@@ -90,7 +90,7 @@
       </form>
       <div class="mac-ai-disclaimer">
         <span>Enter gửi · Shift+Enter xuống dòng</span>
-        <span>Dữ liệu X10 · SSI · Gemini</span>
+        <span>X10 tạo dữ kiện · Gemini chỉ diễn giải</span>
       </div>
     </footer>`;
   document.body.append(panel);
@@ -118,7 +118,7 @@
     if (tickerWrap) tickerWrap.hidden = state.mode !== 'stock';
     if (newBtn) newBtn.hidden = state.messages.length === 0;
     const tk = String(tickerInput.value || currentTicker()).trim().toUpperCase() || 'FPT';
-    if (pill) pill.textContent = state.mode === 'market' ? 'Hỏi X10 AI · Toàn thị trường' : `Hỏi X10 AI · ${tk}`;
+    if (pill) pill.textContent = state.mode === 'market' ? 'Trợ lý AI X10 · Toàn thị trường' : `Trợ lý AI X10 · ${tk}`;
     if (qInput) {
       qInput.placeholder = state.mode === 'market'
         ? 'Hỏi thị trường, top mã X10, ngành, phái sinh…'
@@ -141,7 +141,7 @@
   function starterPrompts() {
     if (state.mode === 'market') {
       return [
-        'Hôm nay nên theo dõi hoặc mua cổ phiếu nào nổi bật nhất?',
+        'Mã nào đang đạt bộ lọc X10 và điều kiện nào còn thiếu?',
         'Tổng quan VN-Index, độ rộng thị trường và nhóm ngành hút tiền hôm nay?',
         'Phái sinh VN30 & VN100 đang phản ánh tâm lý thị trường thế nào?',
         'Đánh giá rủi ro và gợi ý cân bằng danh mục hiện tại của tôi?',
@@ -199,8 +199,8 @@
       const welcome = document.createElement('div');
       welcome.className = 'mac-ai-welcome';
       welcome.innerHTML = state.mode === 'market'
-        ? `<strong>Trợ lý AI Toàn thị trường X10</strong><p>Hỏi tổng quan VN-Index, cổ phiếu dẫn dắt, đột biến khối lượng, nhóm ngành, phái sinh hoặc so sánh bất kỳ mã nào.</p><div class="mac-ai-chips"></div>`
-        : `<strong>Phân tích chuyên sâu theo mã</strong><p>Tập trung vào FA, TA, thanh khoản và rủi ro của mã đang chọn. Dữ liệu thiếu sẽ được nêu rõ.</p><div class="mac-ai-chips"></div>`;
+        ? `<strong>Trợ lý AI X10 · Toàn thị trường</strong><p>X10 chuẩn bị dữ kiện SSI và kết quả định lượng; Gemini chỉ diễn giải, không tự tạo tín hiệu hay khuyến nghị mua bán.</p><div class="mac-ai-chips"></div>`
+        : `<strong>Trợ lý AI X10 · Theo mã</strong><p>AI diễn giải FA, TA, thanh khoản và rủi ro do X10 cung cấp. Dữ liệu thiếu sẽ được nêu rõ.</p><div class="mac-ai-chips"></div>`;
       nodes.push(welcome);
     }
 
@@ -212,12 +212,16 @@
       } else {
         const meta = document.createElement('span');
         meta.className = 'mac-ai-msg-meta';
-        meta.textContent = m.ticker === 'MARKET' ? 'Toàn thị trường · X10 AI' : `${m.ticker} · Kết quả giải thích X10`;
+        meta.textContent = m.ticker === 'MARKET' ? 'Toàn thị trường · Diễn giải bởi Gemini' : `${m.ticker} · Diễn giải bởi Gemini`;
         bubble.append(meta);
+        const provenance = document.createElement('div');
+        provenance.className = 'mac-ai-provenance';
+        provenance.innerHTML = `<span>AI diễn giải · ${esc(m.grounding?.ai_provider||'Gemini')}</span><span>Dữ kiện · X10</span><span>Thị trường · SSI</span><p>${esc(m.grounding?.statement||'Dữ kiện và tín hiệu do X10 cung cấp; AI không thể thay đổi kết quả X10.')}</p>`;
+        bubble.append(provenance);
         for (const para of String(m.text || '').split(/\n\s*\n/)) {
           const lines = para.split('\n');
           const first = lines[0].trim();
-          if (lines.length > 1 && first.length < 90 && /^(?:\d+[.)]\s*)?(?:kết luận|tóm tắt|dữ kiện|dữ liệu|rủi ro|giới hạn|nguồn|điều kiện|cần theo dõi|nhận định|thị trường|cổ phiếu)/i.test(first)) {
+          if (lines.length > 1 && first.length < 90 && /^(?:\d+[.)]\s*)?(?:kết quả x10|ai diễn giải|mốc cần theo dõi|kết luận|tóm tắt|dữ kiện|dữ liệu|rủi ro|giới hạn|nguồn|điều kiện|cần theo dõi|nhận định|thị trường|cổ phiếu)/i.test(first)) {
             const h = document.createElement('h4');
             h.textContent = first;
             const p = document.createElement('p');
@@ -362,8 +366,8 @@
     try {
       const payload = isMarket ? { scope: 'MARKET', ticker: 'MARKET', question } : { ticker: tk, question };
       const r = await window.X10App.request('/v1/ai-analysis', payload);
-      state.messages.push({ role: 'bot', ticker: tk, text: r.answer || 'Không có nội dung trả lời.', sources: r.sources || [] });
-      window.dispatchEvent(new CustomEvent('x10:ai-answer', { detail: { ticker: tk, question, answer: r.answer, sources: r.sources || [], id: r.history_id } }));
+      state.messages.push({ role: 'bot', ticker: tk, text: r.answer || 'Không có nội dung trả lời.', sources: r.sources || [], grounding: r.grounding || null });
+      window.dispatchEvent(new CustomEvent('x10:ai-answer', { detail: { ticker: tk, question, answer: r.answer, sources: r.sources || [], id: r.history_id, grounding: r.grounding || null } }));
     } catch (err) {
       state.messages.push({ role: 'bot', ticker: tk, text: err?.message || 'Chưa thể kết nối trợ lý AI lúc này.' });
     } finally {

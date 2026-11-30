@@ -1911,6 +1911,23 @@ class Handler(StockDataHandler):
                 else:
                     ticker = symbol(raw_ticker)
                     context = self.research_context(ticker)
+                signal_context = context.get("signal_from_rule_engine") or {}
+                market_context = context.get("market_summary") or {}
+                live_context = context.get("live_market_ssi") or {}
+                live_times = [
+                    str(row.get("as_of"))
+                    for row in (live_context.get("indices") or [])
+                    if row.get("as_of")
+                ]
+                grounding = {
+                    "ai_provider": "Gemini",
+                    "context_engine": "X10 Investment Lab",
+                    "market_source": "SSI",
+                    "ai_role": "INTERPRET_ONLY",
+                    "signal_date": signal_context.get("signal_date") or market_context.get("signal_date") or market_context.get("as_of"),
+                    "live_as_of": max(live_times, default=None),
+                    "statement": "Dữ kiện và tín hiệu do X10 cung cấp; Gemini chỉ diễn giải và không thể thay đổi kết quả X10.",
+                }
                 from stock_ai_reply import AIServiceError
                 import requests
                 try:
@@ -1928,7 +1945,7 @@ class Handler(StockDataHandler):
                     return self.send_json({'error':'Chưa kết nối được dịch vụ AI. Hãy thử lại sau.',
                                            'status':'AI_PROVIDER_UNAVAILABLE'},502)
                 history_id = research_history.save_result(self.store, identity.user_id, ticker, question, answer, sources)
-                return self.send_json({"data": {"answer": answer, "sources": sources, "history_id": history_id}})
+                return self.send_json({"data": {"answer": answer, "sources": sources, "history_id": history_id, "grounding": grounding}})
             if path == "/v1/web/research-history/clear":
                 if payload.get("confirm") != "CLEAR":
                     raise ValueError("Cần xác nhận xóa lịch sử nghiên cứu")
