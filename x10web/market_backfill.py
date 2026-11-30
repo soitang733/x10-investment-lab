@@ -36,6 +36,8 @@ from x10web.legacy import build_signals
 LOG = logging.getLogger("x10web.market_backfill")
 ROOT = Path(__file__).resolve().parent.parent
 VN_TZ = timezone(timedelta(hours=7))
+MARKET_DATA_READY_HOUR = 15
+MARKET_DATA_READY_MINUTE = 30
 
 ALLOWED_SSI_HOSTS = frozenset({"iboard-query.ssi.com.vn", "iboard-api.ssi.com.vn"})
 SSI_HEADERS = {
@@ -119,6 +121,26 @@ def _normalize_listing_date(raw: Any) -> str | None:
     return None
 
 
+def last_completed_market_day(now_vn: datetime | None = None) -> str:
+    """Return the latest Vietnamese weekday whose daily SSI bar is complete.
+
+    SSI can expose an in-progress daily candle while the market is open.  The
+    research pipeline must never score that partial candle as a completed
+    session, so weekdays before 15:30 ICT roll back to the previous session.
+    """
+    current = now_vn.astimezone(VN_TZ) if now_vn is not None else datetime.now(VN_TZ)
+    candidate = current.date()
+    market_data_ready = (current.hour, current.minute) >= (
+        MARKET_DATA_READY_HOUR,
+        MARKET_DATA_READY_MINUTE,
+    )
+    if current.weekday() < 5 and not market_data_ready:
+        candidate -= timedelta(days=1)
+    while candidate.weekday() >= 5:
+        candidate -= timedelta(days=1)
+    return candidate.isoformat()
+
+
 def _quarter_period_end(year: int, quarter: int) -> str:
     ends = {1: f"{year:04d}-03-31", 2: f"{year:04d}-06-30", 3: f"{year:04d}-09-30", 4: f"{year:04d}-12-31"}
     return f"{ends[quarter]} 00:00:00"
@@ -180,6 +202,7 @@ def fetch_ssi_ohlc(symbol_name: str, *, start_date: str = "2018-01-01", is_index
     vs_list = payload.get("v") or []
 
     scale = 1.0 if is_index else 1000.0
+    completed_day = last_completed_market_day()
     by_day: dict[str, dict[str, Any]] = {}
     for ts, o, h, l, c, v in zip(ts_list, os_list, hs_list, ls_list, cs_list, vs_list):
         try:
@@ -190,6 +213,8 @@ def fetch_ssi_ohlc(symbol_name: str, *, start_date: str = "2018-01-01", is_index
         if min(o_f, h_f, l_f, c_f) <= 0 or h_f < max(o_f, c_f) or l_f > min(o_f, c_f):
             continue
         day = datetime.fromtimestamp(int(ts), tz=timezone.utc).astimezone(VN_TZ).strftime("%Y-%m-%d")
+        if day > completed_day:
+            continue
         by_day[day] = {
             "date": f"{day} 00:00:00",
             "open": round(o_f, 2),

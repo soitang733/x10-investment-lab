@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from datetime import datetime
 import re
 import unittest
 import pandas as pd
@@ -12,6 +13,25 @@ from x10web import market_backfill
 
 
 class MarketBackfillPureSSITests(unittest.TestCase):
+    def test_last_completed_market_day_never_uses_an_open_session(self):
+        vn_tz = market_backfill.VN_TZ
+        self.assertEqual(
+            market_backfill.last_completed_market_day(datetime(2026, 11, 30, 9, 30, tzinfo=vn_tz)),
+            "2026-11-27",
+        )
+        self.assertEqual(
+            market_backfill.last_completed_market_day(datetime(2026, 11, 30, 15, 29, tzinfo=vn_tz)),
+            "2026-11-27",
+        )
+        self.assertEqual(
+            market_backfill.last_completed_market_day(datetime(2026, 11, 30, 15, 30, tzinfo=vn_tz)),
+            "2026-11-30",
+        )
+        self.assertEqual(
+            market_backfill.last_completed_market_day(datetime(2026, 11, 29, 18, 0, tzinfo=vn_tz)),
+            "2026-11-27",
+        )
+
     def test_strict_ssi_only_enforcement(self):
         src_path = Path(market_backfill.__file__)
         text = src_path.read_text(encoding="utf-8")
