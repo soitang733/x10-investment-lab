@@ -146,7 +146,7 @@
     if(metrics[2]){const previous=metrics[2].querySelector('.stock-fa-coverage');previous?.remove();const label=make('span',`stock-fa-coverage ${ready?'ready':'partial'}`,`Độ phủ ${value===null?'chưa xác định':number(value*100,2)+'%'}`);metrics[2].append(label);}
     const displayedQuote=quoteModel(s,state.ssi,state.prices,state.quote,Date.now(),state.marketLive);
     const quoteDay=String(displayedQuote.date||'').slice(0,10),signalDay=String(s.signal_date||'').slice(0,10);
-    const timingNote=quoteDay&&signalDay&&quoteDay>signalDay?`<p class="stock-freshness-note"><strong>Hai mốc dữ liệu:</strong> Giá SSI ghi nhận ${escape(day(quoteDay))}; điểm và tín hiệu X10 chốt theo phiên ${escape(day(signalDay))}. Giá mới không tự thay đổi điểm hoặc tín hiệu.</p>`:'';
+    const timingNote=quoteDay&&signalDay&&quoteDay>signalDay?`<p class="stock-freshness-note"><strong>Dữ liệu trong phiên:</strong> Giá SSI ghi nhận ${escape(day(quoteDay))}; điểm và tín hiệu X10 dùng phiên hoàn tất ${escape(day(signalDay))} và tự động cập nhật sau khi SSI chốt phiên.</p>`:'';
     coverage.innerHTML=`<span class="stock-coverage-dot ${ready?'ready':''}"></span><span>${ready?'FA đủ dữ liệu theo tiêu chí X10':'FA chưa đủ dữ liệu lịch sử'}${effective!==null?` · Điểm FA hiệu dụng ${number(effective,2)}/100`:''}</span><span>Tín hiệu chốt phiên ${escape(day(s.signal_date))}</span><details><summary>Cách tính điểm</summary><p>Điểm tổng hợp dùng 20% FA hiệu dụng và 80% TA. FA hiệu dụng do bộ máy X10 trả về, có thể khác điểm FA gốc khi dữ liệu chưa đủ. Điểm cao vẫn phải qua các điều kiện thanh khoản, kỹ thuật và thị trường.</p></details>${timingNote}`;
   }
   function compactValue(value,unit){return finite(value)===null?'—':unit==='VND'?number(Number(value)/1e9,2):number(value,2);}
